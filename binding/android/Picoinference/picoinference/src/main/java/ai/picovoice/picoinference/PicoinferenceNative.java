@@ -37,14 +37,14 @@ class PicoinferenceNative {
     static native void copyTo(
         long object,
         int dstIndex,
-        long src,
+        byte[] src,
         int offsetBytes,
         int sizeBytes) throws PicoinferenceException;
 
     static native void copyFrom(
         long object,
         int srcIndex,
-        long dst,
+        byte[] dst,
         int offsetBytes,
         int sizeBytes) throws PicoinferenceException;
 

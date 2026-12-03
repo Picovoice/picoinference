@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import ai.picovoice.picoinference.exception.PicoinferenceException;
+import ai.picovoice.picoinference.exception.*;
 
 /**
  */
@@ -45,6 +45,7 @@ public class Picoinference {
     }
 
     private long handle;
+    private String[] _iface = null;
 
     public static void setSdk(String sdk) {
         Picoinference._sdk = sdk;
@@ -60,21 +61,16 @@ public class Picoinference {
      */
     private Picoinference(String accessKey,
                   String modelPath,
-                  String device,
-                  String contextPath,
-                  float sensitivity,
-                  float endpointDurationSec,
-                  boolean requireEndpoint) throws PicoinferenceException {
+                  String[] iface,
+                  String device) throws PicoinferenceException {
         PicoinferenceNative.setSdk(Picoinference._sdk);
+
+        _iface = iface;
 
         handle = PicoinferenceNative.init(
                 accessKey,
                 modelPath,
-                device,
-                contextPath,
-                sensitivity,
-                endpointDurationSec,
-                requireEndpoint);
+                device);
     }
 
     /**
@@ -89,22 +85,44 @@ public class Picoinference {
 
     /**
      */
-    public boolean run(short[] pcm) throws PicoinferenceException {
+    public void run(String program, byte[][] outputs, byte[][] inputs) throws PicoinferenceException {
         if (handle == 0) {
             throw new PicoinferenceInvalidStateException("Attempted to call Picoinference process after delete.");
         }
-        if (pcm == null) {
-            throw new PicoinferenceInvalidArgumentException("Passed null frame to Picoinference process.");
+
+        int program_index = -1;
+        for (int i = 0; i < _iface.length; i++) {
+            if (_iface[i].equals(program)) {
+                program_index = i;
+                break;
+            }
+        }
+        if (program_index == -1) {
+            throw new PicoinferenceInvalidArgumentException("Not a valid program.");
         }
 
-        if (pcm.length != getFrameLength()) {
-            throw new PicoinferenceInvalidArgumentException(
-                    String.format("Picoinference process requires frames of length %d. " +
-                            "Received frame of size %d.", getFrameLength(), pcm.length));
-        }
+        try {
+            for (int i = 0; i < outputs.length; i++) {
+                PicoinferenceNative.allocate(handle, i, outputs[i].length);
+            }
+            for (int i = 0; i < inputs.length; i++) {
+                PicoinferenceNative.allocate(handle, outputs.length + i, inputs[i].length);
+            }
 
-        isFinalized = PicoinferenceNative.process(handle, pcm);
-        return isFinalized;
+            for (int i = 0; i < inputs.length; i++) {
+                PicoinferenceNative.copyTo(handle, outputs.length + i, inputs[i], 0, inputs[i].length);
+            }
+
+            PicoinferenceNative.execute(handle, program_index);
+
+            for (int i = 0; i < outputs.length; i++) {
+                PicoinferenceNative.copyFrom(handle, i, outputs[i], 0, outputs[i].length);
+            }
+        } finally {
+            for (int i = 0; i < outputs.length + inputs.length; i++) {
+                PicoinferenceNative.free(handle, i);
+            }
+        }
     }
 
     /**
@@ -137,6 +155,7 @@ public class Picoinference {
     public static class Builder {
         private String accessKey = null;
         private String modelPath = null;
+        private String[] iface = null;
         private String device = null;
 
         public Builder setAccessKey(String accessKey) {
@@ -146,6 +165,11 @@ public class Picoinference {
 
         public Builder setModelPath(String modelPath) {
             this.modelPath = modelPath;
+            return this;
+        }
+
+        public Builder setIface(String[] iface) {
+            this.iface = iface;
             return this;
         }
 
@@ -184,6 +208,7 @@ public class Picoinference {
             return new Picoinference(
                     accessKey,
                     modelPath,
+                    iface,
                     device);
         }
     }
