@@ -1,5 +1,5 @@
 #
-# Copyright 2025-2026 Picovoice Inc.
+# Copyright 2026 Picovoice Inc.
 #
 # You may not use this file except in compliance with the license. A copy of the license is located in the "LICENSE"
 # file accompanying this source.
@@ -16,13 +16,13 @@ import setuptools
 
 os.system('git clean -dfx')
 
-package_folder = os.path.join(os.path.dirname(__file__), 'pvrhino')
+package_folder = os.path.join(os.path.dirname(__file__), 'picoinference')
 os.mkdir(package_folder)
 
 shutil.copy(os.path.join(os.path.dirname(__file__), '../../LICENSE'), package_folder)
 
 shutil.copy(os.path.join(os.path.dirname(__file__), '__init__.py'), os.path.join(package_folder, '__init__.py'))
-shutil.copy(os.path.join(os.path.dirname(__file__), '_rhino.py'), os.path.join(package_folder, '_rhino.py'))
+shutil.copy(os.path.join(os.path.dirname(__file__), '_picoinference.py'), os.path.join(package_folder, '_picoinference.py'))
 shutil.copy(os.path.join(os.path.dirname(__file__), '_factory.py'), os.path.join(package_folder, '_factory.py'))
 shutil.copy(os.path.join(os.path.dirname(__file__), '_util.py'), os.path.join(package_folder, '_util.py'))
 
@@ -35,18 +35,17 @@ for platform in ('common',) + platforms:
         os.path.join(package_folder, 'lib', platform))
 
 MANIFEST_IN = """
-include pvrhino/LICENSE
-include pvrhino/__init__.py
-include pvrhino/_rhino.py
-include pvrhino/_factory.py
-include pvrhino/_util.py
-include pvrhino/lib/common/rhino_params.pv
-include pvrhino/lib/linux/x86_64/libpv_rhino.so
-include pvrhino/lib/mac/x86_64/libpv_rhino.dylib
-include pvrhino/lib/mac/arm64/libpv_rhino.dylib
-recursive-include pvrhino/lib/raspberry-pi *
-recursive-include pvrhino/lib/windows/amd64 *
-include pvrhino/lib/windows/arm64/libpv_rhino.dll
+include picoinference/LICENSE
+include picoinference/__init__.py
+include picoinference/_picoinference.py
+include picoinference/_factory.py
+include picoinference/_util.py
+include picoinference/lib/linux/x86_64/libpv_picoinference.so
+include picoinference/lib/mac/x86_64/libpv_picoinference.dylib
+include picoinference/lib/mac/arm64/libpv_picoinference.dylib
+recursive-include picoinference/lib/raspberry-pi *
+recursive-include picoinference/lib/windows/amd64 *
+include picoinference/lib/windows/arm64/libpv_picoinference.dll
 """
 
 with open(os.path.join(os.path.dirname(__file__), 'MANIFEST.in'), 'w') as f:
@@ -56,19 +55,15 @@ with open(os.path.join(os.path.dirname(__file__), 'README.md'), 'r') as f:
     long_description = f.read()
 
 setuptools.setup(
-    name="pvrhino",
-    version="4.1.0",
+    name="picoinference",
+    version="1.0.0",
     author="Picovoice",
     author_email="hello@picovoice.ai",
-    description="Rhino Speech-to-Intent engine.",
+    description="picoInference engine.",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/Picovoice/rhino",
-    packages=["pvrhino"],
-    install_requires=[
-        "requests",
-        "ruamel.yaml",
-    ],
+    url="https://github.com/Picovoice/picoinference",
+    packages=["picoinference"],
     include_package_data=True,
     classifiers=[
         "Development Status :: 5 - Production/Stable",
@@ -76,8 +71,8 @@ setuptools.setup(
         "License :: OSI Approved :: Apache Software License",
         "Operating System :: OS Independent",
         "Programming Language :: Python :: 3",
-        "Topic :: Multimedia :: Sound/Audio :: Speech"
+        "Topic :: Scientific/Engineering :: Artificial Intelligence",
     ],
     python_requires='>=3.9',
-    keywords="Speech-to-Intent, voice commands, voice control, speech recognition, natural language understanding"
+    keywords="Large Language Model, LLM, Generative AI, GenAI, Llama, Mistral, Mixtral, Gemma, Phi",
 )

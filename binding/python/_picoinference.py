@@ -131,7 +131,7 @@ class PicoInference(object):
             library_path: str,
             access_key: str,
             model_path: str,
-            interface: Sequence[str],
+            programs: Sequence[str],
             device: str):
 
         """
@@ -198,7 +198,7 @@ class PicoInference(object):
             POINTER(POINTER(self.CPicoInference))]
         init_func.restype = self.PicovoiceStatuses
 
-        self._handle = POINTER(self.CRhino)()
+        self._handle = POINTER(self.CPicoInference)()
 
         status = init_func(
             access_key.encode('utf-8'),
@@ -210,17 +210,19 @@ class PicoInference(object):
                 message='Initialization failed',
                 message_stack=self._get_error_stack())
 
+        self._programs = programs
+
         self._delete_func = library.pv_picoinference_delete
         self._delete_func.argtypes = [POINTER(self.CPicoInference)]
         self._delete_func.restype = None
 
         self._execute_func = library.pv_picoinference_execute
         self._execute_func.argtypes = [POINTER(self.CPicoInference), c_int32]
-        self._execute_func.restype = c_int32
+        self._execute_func.restype = self.PicovoiceStatuses
 
         self._allocate_func = library.pv_picoinference_allocate
         self._allocate_func.argtypes = [POINTER(self.CPicoInference), c_int32, c_int32]
-        self._allocate_func.restype = c_int32
+        self._allocate_func.restype = self.PicovoiceStatuses
 
         self._free_func = library.pv_picoinference_free
         self._free_func.argtypes = [POINTER(self.CPicoInference), c_int32]
@@ -228,11 +230,11 @@ class PicoInference(object):
 
         self._copy_to_func = library.pv_picoinference_copy_to
         self._copy_to_func.argtypes = [POINTER(self.CPicoInference), c_int32, c_char_p, c_int32, c_int32]
-        self._copy_to_func.restype = c_int32
+        self._copy_to_func.restype = self.PicovoiceStatuses
 
         self._copy_from_func = library.pv_picoinference_copy_from
         self._copy_from_func.argtypes = [POINTER(self.CPicoInference), c_int32, c_char_p, c_int32, c_int32]
-        self._copy_from_func.restype = c_int32
+        self._copy_from_func.restype = self.PicovoiceStatuses
 
         version_func = library.pv_picoinference_version
         version_func.argtypes = []
@@ -259,9 +261,9 @@ class PicoInference(object):
         :return: Flag indicating if the inference is finalized.
         """
 
-        if program not in self._interface:
+        if program not in self._programs:
             raise ValueError(f"`{program}` not a valid program.")
-        program_index = self._interface.index(program)
+        program_index = self._programs.index(program)
 
         try:
             for i, data in enumerate(itertools.chain(outputs, inputs)):
@@ -305,8 +307,7 @@ class PicoInference(object):
                         message_stack=self._get_error_stack())
         finally:
             for i in range(len(outputs) + len(inputs)):
-                buffer_index = len(outputs) + len(inputs) - i - 1
-                self._free_func(self._handle, buffer_index)
+                self._free_func(self._handle, i)
 
     @property
     def version(self) -> str:
@@ -319,7 +320,7 @@ class PicoInference(object):
         message_stack_depth = c_int()
         status = self._get_error_stack_func(byref(message_stack_ref), byref(message_stack_depth))
         if status is not self.PicovoiceStatuses.SUCCESS:
-            raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](message='Unable to get Rhino error state')
+            raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](message='Unable to get PicoInference error state')
 
         message_stack = list()
         for i in range(message_stack_depth.value):
@@ -350,7 +351,7 @@ def list_hardware_devices(library_path: str) -> Sequence[str]:
         raise _PICOVOICE_STATUS_TO_EXCEPTION[status](message='`pv_picoinference_list_hardware_devices` failed.')
     res = [c_hardware_devices[i].decode() for i in range(c_num_hardware_devices.value)]
 
-    free_hardware_devices_func = library.pv_rhino_free_hardware_devices
+    free_hardware_devices_func = library.pv_picoinference_free_hardware_devices
     free_hardware_devices_func.argtypes = [POINTER(c_char_p), c_int32]
     free_hardware_devices_func.restype = None
     free_hardware_devices_func(c_hardware_devices, c_num_hardware_devices.value)

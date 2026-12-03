@@ -76,33 +76,29 @@ def _pv_platform():
 PV_SYSTEM, PV_MACHINE = _pv_platform()
 
 RASPBERRY_PI_MACHINES = {
-    "arm11",
-    "cortex-a53",
-    "cortex-a72",
-    "cortex-a76",
-    "cortex-a53-aarch64",
     "cortex-a72-aarch64",
-    "cortex-a76-aarch64"}
+    "cortex-a76-aarch64",
+}
 
 
 def pv_library_path(relative_path):
     if PV_SYSTEM == 'Darwin':
         if PV_MACHINE == 'x86_64':
-            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/mac/x86_64/libpv_rhino.dylib')
+            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/mac/x86_64/libpv_picoinference.dylib')
         elif PV_MACHINE == 'arm64':
-            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/mac/arm64/libpv_rhino.dylib')
+            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/mac/arm64/libpv_picoinference.dylib')
     elif PV_SYSTEM == 'Linux':
         if PV_MACHINE == 'x86_64':
-            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/linux/x86_64/libpv_rhino.so')
+            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/linux/x86_64/libpv_picoinference.so')
         elif PV_MACHINE in RASPBERRY_PI_MACHINES:
             return os.path.join(
                 os.path.dirname(__file__),
                 relative_path,
-                'lib/raspberry-pi/%s/libpv_rhino.so' % PV_MACHINE)
+                'lib/raspberry-pi/%s/libpv_picoinference.so' % PV_MACHINE)
     elif PV_SYSTEM == 'Windows':
         if pf.machine().lower() == 'amd64':
-            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/windows/amd64/libpv_rhino.dll')
+            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/windows/amd64/libpv_picoinference.dll')
         elif pf.machine().lower() == 'arm64':
-            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/windows/arm64/libpv_rhino.dll')
+            return os.path.join(os.path.dirname(__file__), relative_path, 'lib/windows/arm64/libpv_picoinference.dll')
 
     raise NotImplementedError("Unsupported platform ('%s', '%s').", PV_SYSTEM, PV_MACHINE)

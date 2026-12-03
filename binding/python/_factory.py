@@ -16,7 +16,7 @@ from ._util import *
 def create(
         access_key: str,
         model_path: str,
-        interface: Sequence[str],
+        programs: Sequence[str],
         device: Optional[str] = None,
         library_path: Optional[str] = None) -> PicoInference:
     """
@@ -59,7 +59,7 @@ def create(
         library_path=library_path,
         access_key=access_key,
         model_path=model_path,
-        context_path=interface,
+        programs=programs,
         device=device)
 
 
