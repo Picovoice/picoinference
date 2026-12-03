@@ -9,12 +9,13 @@
 # specific language governing permissions and limitations under the License.
 #
 
-import sys
 import os
+import struct
+import sys
 import unittest
 
 from _picoinference import PicoInference, PicoInferenceError, list_hardware_devices
-from test_util import *
+from _util import pv_library_path
 
 
 class PicoInferenceTestCase(unittest.TestCase):
