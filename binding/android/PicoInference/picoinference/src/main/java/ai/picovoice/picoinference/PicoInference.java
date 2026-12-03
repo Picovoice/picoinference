@@ -33,7 +33,7 @@ public class PicoInference {
     }
 
     private long handle;
-    private String[] _iface = null;
+    private String[] _programs = null;
 
     public static void setSdk(String sdk) {
         PicoInference._sdk = sdk;
@@ -49,11 +49,11 @@ public class PicoInference {
      */
     private PicoInference(String accessKey,
                   String modelPath,
-                  String[] iface,
+                  String[] programs,
                   String device) throws PicoInferenceException {
         PicoInferenceNative.setSdk(PicoInference._sdk);
 
-        _iface = iface;
+        _programs = programs;
 
         handle = PicoInferenceNative.init(
                 accessKey,
@@ -79,8 +79,8 @@ public class PicoInference {
         }
 
         int program_index = -1;
-        for (int i = 0; i < _iface.length; i++) {
-            if (_iface[i].equals(program)) {
+        for (int i = 0; i < _programs.length; i++) {
+            if (_programs[i].equals(program)) {
                 program_index = i;
                 break;
             }
@@ -143,7 +143,7 @@ public class PicoInference {
     public static class Builder {
         private String accessKey = null;
         private String modelPath = null;
-        private String[] iface = null;
+        private String[] programs = null;
         private String device = null;
 
         public Builder setAccessKey(String accessKey) {
@@ -156,8 +156,8 @@ public class PicoInference {
             return this;
         }
 
-        public Builder setIface(String[] iface) {
-            this.iface = iface;
+        public Builder setPrograms(String[] programs) {
+            this.programs = programs;
             return this;
         }
 
@@ -196,7 +196,7 @@ public class PicoInference {
             return new PicoInference(
                     accessKey,
                     modelPath,
-                    iface,
+                    programs,
                     device);
         }
     }
