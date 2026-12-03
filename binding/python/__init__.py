@@ -10,5 +10,5 @@
 #
 
 from ._factory import *
-from ._rhino import *
+from ._picoinference import *
 from ._util import *

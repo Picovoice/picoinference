@@ -1,5 +1,5 @@
 #
-# Copyright 2018-2025 Picovoice Inc.
+# Copyright 2026 Picovoice Inc.
 #
 # You may not use this file except in compliance with the license. A copy of the license is located in the "LICENSE"
 # file accompanying this source.
@@ -10,13 +10,14 @@
 #
 
 import os
-from collections import namedtuple
+import itertools
+
 from ctypes import *
 from enum import Enum
 from typing import Sequence
 
 
-class PicoinferenceError(Exception):
+class PicoInferenceError(Exception):
     def __init__(self, message: str = '', message_stack: Sequence[str] = None):
         super().__init__(message)
 
@@ -40,51 +41,51 @@ class PicoinferenceError(Exception):
         return self._message_stack
 
 
-class PicoinferenceMemoryError(PicoinferenceError):
+class PicoInferenceMemoryError(PicoInferenceError):
     pass
 
 
-class PicoinferenceIOError(PicoinferenceError):
+class PicoInferenceIOError(PicoInferenceError):
     pass
 
 
-class PicoinferenceInvalidArgumentError(PicoinferenceError):
+class PicoInferenceInvalidArgumentError(PicoInferenceError):
     pass
 
 
-class PicoinferenceStopIterationError(PicoinferenceError):
+class PicoInferenceStopIterationError(PicoInferenceError):
     pass
 
 
-class PicoinferenceKeyError(PicoinferenceError):
+class PicoInferenceKeyError(PicoInferenceError):
     pass
 
 
-class PicoinferenceInvalidStateError(PicoinferenceError):
+class PicoInferenceInvalidStateError(PicoInferenceError):
     pass
 
 
-class PicoinferenceRuntimeError(PicoinferenceError):
+class PicoInferenceRuntimeError(PicoInferenceError):
     pass
 
 
-class PicoinferenceActivationError(PicoinferenceError):
+class PicoInferenceActivationError(PicoInferenceError):
     pass
 
 
-class PicoinferenceActivationLimitError(PicoinferenceError):
+class PicoInferenceActivationLimitError(PicoInferenceError):
     pass
 
 
-class PicoinferenceActivationThrottledError(PicoinferenceError):
+class PicoInferenceActivationThrottledError(PicoInferenceError):
     pass
 
 
-class PicoinferenceActivationRefusedError(PicoinferenceError):
+class PicoInferenceActivationRefusedError(PicoInferenceError):
     pass
 
 
-class Picoinference(object):
+class PicoInference(object):
     """
     Python binding for Rhino Speech-to-Intent engine. It directly infers the user's intent from spoken commands in
     real-time. Rhino processes incoming audio in consecutive frames and indicates if the inference is finalized. When
@@ -109,17 +110,17 @@ class Picoinference(object):
         ACTIVATION_REFUSED = 11
 
     _PICOVOICE_STATUS_TO_EXCEPTION = {
-        PicovoiceStatuses.OUT_OF_MEMORY: PicoinferenceMemoryError,
-        PicovoiceStatuses.IO_ERROR: PicoinferenceIOError,
-        PicovoiceStatuses.INVALID_ARGUMENT: PicoinferenceInvalidArgumentError,
-        PicovoiceStatuses.STOP_ITERATION: PicoinferenceStopIterationError,
-        PicovoiceStatuses.KEY_ERROR: PicoinferenceKeyError,
-        PicovoiceStatuses.INVALID_STATE: PicoinferenceInvalidStateError,
-        PicovoiceStatuses.RUNTIME_ERROR: PicoinferenceRuntimeError,
-        PicovoiceStatuses.ACTIVATION_ERROR: PicoinferenceActivationError,
-        PicovoiceStatuses.ACTIVATION_LIMIT_REACHED: PicoinferenceActivationLimitError,
-        PicovoiceStatuses.ACTIVATION_THROTTLED: PicoinferenceActivationThrottledError,
-        PicovoiceStatuses.ACTIVATION_REFUSED: PicoinferenceActivationRefusedError
+        PicovoiceStatuses.OUT_OF_MEMORY: PicoInferenceMemoryError,
+        PicovoiceStatuses.IO_ERROR: PicoInferenceIOError,
+        PicovoiceStatuses.INVALID_ARGUMENT: PicoInferenceInvalidArgumentError,
+        PicovoiceStatuses.STOP_ITERATION: PicoInferenceStopIterationError,
+        PicovoiceStatuses.KEY_ERROR: PicoInferenceKeyError,
+        PicovoiceStatuses.INVALID_STATE: PicoInferenceInvalidStateError,
+        PicovoiceStatuses.RUNTIME_ERROR: PicoInferenceRuntimeError,
+        PicovoiceStatuses.ACTIVATION_ERROR: PicoInferenceActivationError,
+        PicovoiceStatuses.ACTIVATION_LIMIT_REACHED: PicoInferenceActivationLimitError,
+        PicovoiceStatuses.ACTIVATION_THROTTLED: PicoInferenceActivationThrottledError,
+        PicovoiceStatuses.ACTIVATION_REFUSED: PicoInferenceActivationRefusedError
     }
 
     class CPicoInference(Structure):
@@ -163,7 +164,7 @@ class Picoinference(object):
             raise ValueError("access_key should be a non-empty string.")
 
         if not os.path.exists(library_path):
-            raise IOError("Couldn't find Picoinference's dynamic library at '%s'." % library_path)
+            raise IOError("Couldn't find PicoInference's dynamic library at '%s'." % library_path)
 
         if not os.path.exists(model_path):
             raise IOError("Couldn't find model file at '%s'." % model_path)
@@ -194,7 +195,7 @@ class Picoinference(object):
             c_char_p,
             c_char_p,
             c_char_p,
-            POINTER(POINTER(self.CPicoinference))]
+            POINTER(POINTER(self.CPicoInference))]
         init_func.restype = self.PicovoiceStatuses
 
         self._handle = POINTER(self.CRhino)()
@@ -203,73 +204,51 @@ class Picoinference(object):
             access_key.encode('utf-8'),
             model_path.encode('utf-8'),
             device.encode('utf-8'),
-            context_path.encode('utf-8'),
-            sensitivity,
-            endpoint_duration_sec,
-            require_endpoint,
             byref(self._handle))
         if status is not self.PicovoiceStatuses.SUCCESS:
             raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
                 message='Initialization failed',
                 message_stack=self._get_error_stack())
 
-        self._delete_func = library.pv_rhino_delete
-        self._delete_func.argtypes = [POINTER(self.CRhino)]
+        self._delete_func = library.pv_picoinference_delete
+        self._delete_func.argtypes = [POINTER(self.CPicoInference)]
         self._delete_func.restype = None
 
-        self._process_func = library.pv_rhino_process
-        self._process_func.argtypes = [POINTER(self.CRhino), POINTER(c_short), POINTER(c_bool)]
-        self._process_func.restype = self.PicovoiceStatuses
+        self._execute_func = library.pv_picoinference_execute
+        self._execute_func.argtypes = [POINTER(self.CPicoInference), c_int32]
+        self._execute_func.restype = c_int32
 
-        self._is_understood_func = library.pv_rhino_is_understood
-        self._is_understood_func.argtypes = [POINTER(self.CRhino), POINTER(c_bool)]
-        self._is_understood_func.restype = self.PicovoiceStatuses
+        self._allocate_func = library.pv_picoinference_allocate
+        self._allocate_func.argtypes = [POINTER(self.CPicoInference), c_int32, c_int32]
+        self._allocate_func.restype = c_int32
 
-        self._get_intent_func = library.pv_rhino_get_intent
-        self._get_intent_func.argtypes = [
-            POINTER(self.CRhino),
-            POINTER(c_char_p),
-            POINTER(c_int),
-            POINTER(POINTER(c_char_p)),
-            POINTER(POINTER(c_char_p))]
-        self._get_intent_func.restype = self.PicovoiceStatuses
+        self._free_func = library.pv_picoinference_free
+        self._free_func.argtypes = [POINTER(self.CPicoInference), c_int32]
+        self._free_func.restype = None
 
-        self._free_slots_and_values_func = library.pv_rhino_free_slots_and_values
-        self._free_slots_and_values_func.argtypes = [POINTER(self.CRhino), POINTER(c_char_p), POINTER(c_char_p)]
-        self._free_slots_and_values_func.restype = self.PicovoiceStatuses
+        self._copy_to_func = library.pv_picoinference_copy_to
+        self._copy_to_func.argtypes = [POINTER(self.CPicoInference), c_int32, c_char_p, c_int32, c_int32]
+        self._copy_to_func.restype = c_int32
 
-        self._reset_func = library.pv_rhino_reset
-        self._reset_func.argtypes = [POINTER(self.CRhino)]
-        self._reset_func.restype = self.PicovoiceStatuses
+        self._copy_from_func = library.pv_picoinference_copy_from
+        self._copy_from_func.argtypes = [POINTER(self.CPicoInference), c_int32, c_char_p, c_int32, c_int32]
+        self._copy_from_func.restype = c_int32
 
-        context_info_func = library.pv_rhino_context_info
-        context_info_func.argtypes = [POINTER(self.CRhino), POINTER(c_char_p)]
-        context_info_func.restype = self.PicovoiceStatuses
-
-        context_info = c_char_p()
-        status = context_info_func(self._handle, byref(context_info))
-        if status is not self.PicovoiceStatuses.SUCCESS:
-            raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
-                message='Failed to get context info',
-                message_stack=self._get_error_stack())
-
-        self._context_info = context_info.value.decode('utf-8')
-
-        version_func = library.pv_rhino_version
+        version_func = library.pv_picoinference_version
         version_func.argtypes = []
         version_func.restype = c_char_p
         self._version = version_func().decode('utf-8')
-
-        self._frame_length = library.pv_rhino_frame_length()
-
-        self._sample_rate = library.pv_sample_rate()
 
     def delete(self):
         """Releases resources acquired."""
 
         self._delete_func(self._handle)
 
-    def process(self, pcm: Sequence[int]) -> bool:
+    def run(
+            self,
+            program: str,
+            outputs: Sequence[bytearray],
+            inputs: Sequence[bytes]) -> None:
         """
         Processes a frame of audio and emits a flag indicating if the inference is finalized. When finalized,
         `.get_inference()` should be called to retrieve the intent and slots, if the spoken command is considered valid.
@@ -280,107 +259,60 @@ class Picoinference(object):
         :return: Flag indicating if the inference is finalized.
         """
 
-        if len(pcm) != self.frame_length:
-            raise ValueError("Invalid frame length. expected %d but received %d" % (self.frame_length, len(pcm)))
+        if program not in self._interface:
+            raise ValueError(f"`{program}` not a valid program.")
+        program_index = self._interface.index(program)
 
-        is_finalized = c_bool()
-        status = self._process_func(self._handle, (c_short * len(pcm))(*pcm), byref(is_finalized))
-        if status is not self.PicovoiceStatuses.SUCCESS:
-            raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
-                message='Processing failed',
-                message_stack=self._get_error_stack())
+        try:
+            for i, data in enumerate(itertools.chain(outputs, inputs)):
+                status = self._allocate_func(
+                    self._handle,
+                    i,
+                    len(data))
+                if status is not self.PicovoiceStatuses.SUCCESS:
+                    raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
+                        message='Run failed',
+                        message_stack=self._get_error_stack())
 
-        return is_finalized.value
+            for i, data in enumerate(inputs):
+                status = self._copy_to_func(
+                    self._handle,
+                    len(outputs) + i,
+                    data,
+                    0,
+                    len(data))
+                if status is not self.PicovoiceStatuses.SUCCESS:
+                    raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
+                        message='Run failed',
+                        message_stack=self._get_error_stack())
 
-    def reset(self) -> None:
-        """
-        Resets the internal state of Rhino. It should be called before the engine can be used to infer intent from a new
-        stream of audio.
-        """
-        status = self._reset_func(self._handle)
-        if status is not self.PicovoiceStatuses.SUCCESS:
-            raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
-                message='Processing failed',
-                message_stack=self._get_error_stack())
-
-    def get_inference(self) -> Inference:
-        """
-         Gets inference results from Rhino. If the spoken command was understood, it includes the specific intent name
-         that was inferred, and (if applicable) slot keys and specific slot values. Should only be called after the
-         process function returns true, otherwise Rhino has not yet reached an inference conclusion.
-         :return Inference object with `.is_understood`, `.intent` , and `.slots` getters.
-        """
-
-        is_understood = c_bool()
-        status = self._is_understood_func(self._handle, byref(is_understood))
-        if status is not self.PicovoiceStatuses.SUCCESS:
-            raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
-                message='Failed to get inference',
-                message_stack=self._get_error_stack())
-        is_understood = is_understood.value
-
-        if is_understood:
-            intent = c_char_p()
-            num_slots = c_int()
-            slot_keys = POINTER(c_char_p)()
-            slot_values = POINTER(c_char_p)()
-            status = self._get_intent_func(
-                self._handle,
-                byref(intent),
-                byref(num_slots),
-                byref(slot_keys),
-                byref(slot_values))
+            status = self._execute_func(self._handle, program_index)
             if status is not self.PicovoiceStatuses.SUCCESS:
                 raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
-                    message='Failed to get intent',
+                    message='Run failed',
                     message_stack=self._get_error_stack())
 
-            intent = intent.value.decode('utf-8')
-
-            slots = dict()
-            for i in range(num_slots.value):
-                slots[slot_keys[i].decode('utf-8')] = slot_values[i].decode('utf-8')
-
-            status = self._free_slots_and_values_func(self._handle, slot_keys, slot_values)
-            if status is not self.PicovoiceStatuses.SUCCESS:
-                raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
-                    message='Failed to clear resources',
-                    message_stack=self._get_error_stack())
-        else:
-            intent = None
-            slots = dict()
-
-        status = self._reset_func(self._handle)
-        if status is not self.PicovoiceStatuses.SUCCESS:
-            raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
-                message='Reset failed',
-                message_stack=self._get_error_stack())
-
-        return Inference(is_understood=is_understood, intent=intent, slots=slots)
-
-    @property
-    def context_info(self) -> str:
-        """Context information."""
-
-        return self._context_info
+            for i, data in enumerate(outputs):
+                status = self._copy_from_func(
+                    self._handle,
+                    i,
+                    (c_char * len(data)).from_buffer(data),
+                    0,
+                    len(data))
+                if status is not self.PicovoiceStatuses.SUCCESS:
+                    raise self._PICOVOICE_STATUS_TO_EXCEPTION[status](
+                        message='Run failed',
+                        message_stack=self._get_error_stack())
+        finally:
+            for i in range(len(outputs) + len(inputs)):
+                buffer_index = len(outputs) + len(inputs) - i - 1
+                self._free_func(self._handle, buffer_index)
 
     @property
     def version(self) -> str:
         """Version."""
 
         return self._version
-
-    @property
-    def frame_length(self) -> int:
-        """Number of audio samples per frame."""
-
-        return self._frame_length
-
-    @property
-    def sample_rate(self) -> int:
-        """Audio sample rate accepted by Picovoice."""
-
-        return self._sample_rate
 
     def _get_error_stack(self) -> Sequence[str]:
         message_stack_ref = POINTER(c_char_p)()
@@ -408,14 +340,14 @@ def list_hardware_devices(library_path: str) -> Sequence[str]:
     if dll_dir_obj is not None:
         dll_dir_obj.close()
 
-    list_hardware_devices_func = library.pv_rhino_list_hardware_devices
+    list_hardware_devices_func = library.pv_picoinference_list_hardware_devices
     list_hardware_devices_func.argtypes = [POINTER(POINTER(c_char_p)), POINTER(c_int32)]
-    list_hardware_devices_func.restype = Rhino.PicovoiceStatuses
+    list_hardware_devices_func.restype = PicoInference.PicovoiceStatuses
     c_hardware_devices = POINTER(c_char_p)()
     c_num_hardware_devices = c_int32()
     status = list_hardware_devices_func(byref(c_hardware_devices), byref(c_num_hardware_devices))
-    if status is not Rhino.PicovoiceStatuses.SUCCESS:
-        raise _PICOVOICE_STATUS_TO_EXCEPTION[status](message='`pv_rhino_list_hardware_devices` failed.')
+    if status is not PicoInference.PicovoiceStatuses.SUCCESS:
+        raise _PICOVOICE_STATUS_TO_EXCEPTION[status](message='`pv_picoinference_list_hardware_devices` failed.')
     res = [c_hardware_devices[i].decode() for i in range(c_num_hardware_devices.value)]
 
     free_hardware_devices_func = library.pv_rhino_free_hardware_devices
@@ -427,19 +359,18 @@ def list_hardware_devices(library_path: str) -> Sequence[str]:
 
 
 __all__ = [
-    'Rhino',
-    'Inference',
-    'RhinoError',
-    'RhinoMemoryError',
-    'RhinoIOError',
-    'RhinoInvalidArgumentError',
-    'RhinoStopIterationError',
-    'RhinoKeyError',
-    'RhinoInvalidStateError',
-    'RhinoRuntimeError',
-    'RhinoActivationError',
-    'RhinoActivationLimitError',
-    'RhinoActivationThrottledError',
-    'RhinoActivationRefusedError',
+    'PicoInference',
+    'PicoInferenceError',
+    'PicoInferenceMemoryError',
+    'PicoInferenceIOError',
+    'PicoInferenceInvalidArgumentError',
+    'PicoInferenceStopIterationError',
+    'PicoInferenceKeyError',
+    'PicoInferenceInvalidStateError',
+    'PicoInferenceRuntimeError',
+    'PicoInferenceActivationError',
+    'PicoInferenceActivationLimitError',
+    'PicoInferenceActivationThrottledError',
+    'PicoInferenceActivationRefusedError',
     'list_hardware_devices',
 ]
