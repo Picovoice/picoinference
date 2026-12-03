@@ -52,5 +52,5 @@ class PicoInferenceNative {
 
     static native void setSdk(String sdk);
 
-    static native String[] listHardwareDevices() throws RhinoException;
+    static native String[] listHardwareDevices() throws PicoInferenceException;
 }
