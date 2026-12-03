@@ -1,3 +1,0 @@
-parameterized
-requests
-ruamel.yaml

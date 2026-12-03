@@ -29,7 +29,7 @@ shutil.copy(os.path.join(os.path.dirname(__file__), '_util.py'), os.path.join(pa
 platforms = ('linux', 'mac', 'raspberry-pi', 'windows')
 
 os.mkdir(os.path.join(package_folder, 'lib'))
-for platform in ('common',) + platforms:
+for platform in platforms:
     shutil.copytree(
         os.path.join(os.path.dirname(__file__), '../../lib', platform),
         os.path.join(package_folder, 'lib', platform))

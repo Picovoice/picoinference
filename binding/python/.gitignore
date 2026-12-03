@@ -1,5 +1,5 @@
 build
 dist
 MANIFEST.in
-pvrhino
-pvrhino.egg-info
+picoinference
+picoinference.egg-info
