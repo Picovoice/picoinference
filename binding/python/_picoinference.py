@@ -16,7 +16,7 @@ from enum import Enum
 from typing import Sequence
 
 
-class RhinoError(Exception):
+class PicoinferenceError(Exception):
     def __init__(self, message: str = '', message_stack: Sequence[str] = None):
         super().__init__(message)
 
@@ -40,61 +40,51 @@ class RhinoError(Exception):
         return self._message_stack
 
 
-class RhinoMemoryError(RhinoError):
+class PicoinferenceMemoryError(PicoinferenceError):
     pass
 
 
-class RhinoIOError(RhinoError):
+class PicoinferenceIOError(PicoinferenceError):
     pass
 
 
-class RhinoInvalidArgumentError(RhinoError):
+class PicoinferenceInvalidArgumentError(PicoinferenceError):
     pass
 
 
-class RhinoStopIterationError(RhinoError):
+class PicoinferenceStopIterationError(PicoinferenceError):
     pass
 
 
-class RhinoKeyError(RhinoError):
+class PicoinferenceKeyError(PicoinferenceError):
     pass
 
 
-class RhinoInvalidStateError(RhinoError):
+class PicoinferenceInvalidStateError(PicoinferenceError):
     pass
 
 
-class RhinoRuntimeError(RhinoError):
+class PicoinferenceRuntimeError(PicoinferenceError):
     pass
 
 
-class RhinoActivationError(RhinoError):
+class PicoinferenceActivationError(PicoinferenceError):
     pass
 
 
-class RhinoActivationLimitError(RhinoError):
+class PicoinferenceActivationLimitError(PicoinferenceError):
     pass
 
 
-class RhinoActivationThrottledError(RhinoError):
+class PicoinferenceActivationThrottledError(PicoinferenceError):
     pass
 
 
-class RhinoActivationRefusedError(RhinoError):
+class PicoinferenceActivationRefusedError(PicoinferenceError):
     pass
 
 
-Inference = namedtuple('Inference', ['is_understood', 'intent', 'slots'])
-Inference.__doc__ = """"\
-Immutable object with `.is_understood`, `.intent` , and `.slots` getters.
-
-:param is_understood: Indicates whether the intent was understood by Rhino.
-:param intent: Name of intent that was inferred
-:param slots: Dictionary of the slot keys and values extracted from the utterance.
-"""
-
-
-class Rhino(object):
+class Picoinference(object):
     """
     Python binding for Rhino Speech-to-Intent engine. It directly infers the user's intent from spoken commands in
     real-time. Rhino processes incoming audio in consecutive frames and indicates if the inference is finalized. When
@@ -119,32 +109,29 @@ class Rhino(object):
         ACTIVATION_REFUSED = 11
 
     _PICOVOICE_STATUS_TO_EXCEPTION = {
-        PicovoiceStatuses.OUT_OF_MEMORY: RhinoMemoryError,
-        PicovoiceStatuses.IO_ERROR: RhinoIOError,
-        PicovoiceStatuses.INVALID_ARGUMENT: RhinoInvalidArgumentError,
-        PicovoiceStatuses.STOP_ITERATION: RhinoStopIterationError,
-        PicovoiceStatuses.KEY_ERROR: RhinoKeyError,
-        PicovoiceStatuses.INVALID_STATE: RhinoInvalidStateError,
-        PicovoiceStatuses.RUNTIME_ERROR: RhinoRuntimeError,
-        PicovoiceStatuses.ACTIVATION_ERROR: RhinoActivationError,
-        PicovoiceStatuses.ACTIVATION_LIMIT_REACHED: RhinoActivationLimitError,
-        PicovoiceStatuses.ACTIVATION_THROTTLED: RhinoActivationThrottledError,
-        PicovoiceStatuses.ACTIVATION_REFUSED: RhinoActivationRefusedError
+        PicovoiceStatuses.OUT_OF_MEMORY: PicoinferenceMemoryError,
+        PicovoiceStatuses.IO_ERROR: PicoinferenceIOError,
+        PicovoiceStatuses.INVALID_ARGUMENT: PicoinferenceInvalidArgumentError,
+        PicovoiceStatuses.STOP_ITERATION: PicoinferenceStopIterationError,
+        PicovoiceStatuses.KEY_ERROR: PicoinferenceKeyError,
+        PicovoiceStatuses.INVALID_STATE: PicoinferenceInvalidStateError,
+        PicovoiceStatuses.RUNTIME_ERROR: PicoinferenceRuntimeError,
+        PicovoiceStatuses.ACTIVATION_ERROR: PicoinferenceActivationError,
+        PicovoiceStatuses.ACTIVATION_LIMIT_REACHED: PicoinferenceActivationLimitError,
+        PicovoiceStatuses.ACTIVATION_THROTTLED: PicoinferenceActivationThrottledError,
+        PicovoiceStatuses.ACTIVATION_REFUSED: PicoinferenceActivationRefusedError
     }
 
-    class CRhino(Structure):
+    class CPicoInference(Structure):
         pass
 
     def __init__(
             self,
-            access_key: str,
             library_path: str,
+            access_key: str,
             model_path: str,
-            device: str,
-            context_path: str,
-            sensitivity: float = 0.5,
-            endpoint_duration_sec: float = 1.,
-            require_endpoint: bool = True):
+            interface: Sequence[str],
+            device: str):
 
         """
         Constructor.
@@ -176,9 +163,7 @@ class Rhino(object):
             raise ValueError("access_key should be a non-empty string.")
 
         if not os.path.exists(library_path):
-            raise IOError("Couldn't find Rhino's dynamic library at '%s'." % library_path)
-
-        library = cdll.LoadLibrary(library_path)
+            raise IOError("Couldn't find Picoinference's dynamic library at '%s'." % library_path)
 
         if not os.path.exists(model_path):
             raise IOError("Couldn't find model file at '%s'." % model_path)
@@ -186,14 +171,7 @@ class Rhino(object):
         if not isinstance(device, str) or len(device) == 0:
             raise ValueError("`device` should be a non-empty string.")
 
-        if not os.path.exists(context_path):
-            raise IOError("Couldn't find context file at '%s'." % context_path)
-
-        if not 0 <= sensitivity <= 1:
-            raise ValueError("Sensitivity should be within [0, 1].")
-
-        if not 0.5 <= endpoint_duration_sec <= 5.:
-            raise ValueError("Endpoint duration should be within [0.5, 5]")
+        library = cdll.LoadLibrary(library_path)
 
         set_sdk_func = library.pv_set_sdk
         set_sdk_func.argtypes = [c_char_p]
@@ -211,16 +189,12 @@ class Rhino(object):
 
         set_sdk_func('python'.encode('utf-8'))
 
-        init_func = library.pv_rhino_init
+        init_func = library.pv_picoinference_init
         init_func.argtypes = [
             c_char_p,
             c_char_p,
             c_char_p,
-            c_char_p,
-            c_float,
-            c_float,
-            c_bool,
-            POINTER(POINTER(self.CRhino))]
+            POINTER(POINTER(self.CPicoinference))]
         init_func.restype = self.PicovoiceStatuses
 
         self._handle = POINTER(self.CRhino)()

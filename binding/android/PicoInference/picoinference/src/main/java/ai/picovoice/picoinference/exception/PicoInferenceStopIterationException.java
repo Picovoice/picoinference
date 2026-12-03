@@ -12,16 +12,16 @@
 
 package ai.picovoice.picoinference.exception;
 
-public class PicoinferenceActivationLimitException extends PicoinferenceException {
-    public PicoinferenceActivationLimitException(Throwable cause) {
+public class PicoInferenceStopIterationException extends PicoInferenceException {
+    public PicoInferenceStopIterationException(Throwable cause) {
         super(cause);
     }
 
-    public PicoinferenceActivationLimitException(String message) {
+    public PicoInferenceStopIterationException(String message) {
         super(message);
     }
 
-    public PicoinferenceActivationLimitException(String message, String[] messageStack) {
+    public PicoInferenceStopIterationException(String message, String[] messageStack) {
         super(message, messageStack);
     }
 }

@@ -12,23 +12,23 @@
 
 package ai.picovoice.picoinference.exception;
 
-public class PicoinferenceException extends Exception {
+public class PicoInferenceException extends Exception {
     private final String message;
     private final String[] messageStack;
 
-    public PicoinferenceException(Throwable cause) {
+    public PicoInferenceException(Throwable cause) {
         super(cause);
         this.message = cause.getMessage();
         this.messageStack = null;
     }
 
-    public PicoinferenceException(String message) {
+    public PicoInferenceException(String message) {
         super(message);
         this.message = message;
         this.messageStack = null;
     }
 
-    public PicoinferenceException(String message, String[] messageStack) {
+    public PicoInferenceException(String message, String[] messageStack) {
         super(message);
         this.message = message;
         this.messageStack = messageStack;

@@ -12,16 +12,16 @@
 
 package ai.picovoice.picoinference.exception;
 
-public class PicoinferenceInvalidArgumentException extends PicoinferenceException {
-    public PicoinferenceInvalidArgumentException(Throwable cause) {
+public class PicoInferenceInvalidArgumentException extends PicoInferenceException {
+    public PicoInferenceInvalidArgumentException(Throwable cause) {
         super(cause);
     }
 
-    public PicoinferenceInvalidArgumentException(String message) {
+    public PicoInferenceInvalidArgumentException(String message) {
         super(message);
     }
 
-    public PicoinferenceInvalidArgumentException(String message, String[] messageStack) {
+    public PicoInferenceInvalidArgumentException(String message, String[] messageStack) {
         super(message, messageStack);
     }
 }

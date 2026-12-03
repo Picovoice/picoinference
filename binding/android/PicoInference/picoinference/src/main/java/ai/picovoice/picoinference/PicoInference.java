@@ -36,7 +36,7 @@ import ai.picovoice.picoinference.exception.*;
 
 /**
  */
-public class Picoinference {
+public class PicoInference {
     private static boolean isExtracted;
     private static String _sdk = "android";
 
@@ -48,46 +48,46 @@ public class Picoinference {
     private String[] _iface = null;
 
     public static void setSdk(String sdk) {
-        Picoinference._sdk = sdk;
+        PicoInference._sdk = sdk;
     }
 
     /**
      */
-    public static String[] getAvailableDevices() throws PicoinferenceException {
-        return PicoinferenceNative.listHardwareDevices();
+    public static String[] getAvailableDevices() throws PicoInferenceException {
+        return PicoInferenceNative.listHardwareDevices();
     }
 
     /**
      */
-    private Picoinference(String accessKey,
+    private PicoInference(String accessKey,
                   String modelPath,
                   String[] iface,
-                  String device) throws PicoinferenceException {
-        PicoinferenceNative.setSdk(Picoinference._sdk);
+                  String device) throws PicoInferenceException {
+        PicoInferenceNative.setSdk(PicoInference._sdk);
 
         _iface = iface;
 
-        handle = PicoinferenceNative.init(
+        handle = PicoInferenceNative.init(
                 accessKey,
                 modelPath,
                 device);
     }
 
     /**
-     * Releases resources acquired by Picoinference.
+     * Releases resources acquired by PicoInference.
      */
     public void delete() {
         if (handle != 0) {
-            PicoinferenceNative.delete(handle);
+            PicoInferenceNative.delete(handle);
             handle = 0;
         }
     }
 
     /**
      */
-    public void run(String program, byte[][] outputs, byte[][] inputs) throws PicoinferenceException {
+    public void run(String program, byte[][] outputs, byte[][] inputs) throws PicoInferenceException {
         if (handle == 0) {
-            throw new PicoinferenceInvalidStateException("Attempted to call Picoinference process after delete.");
+            throw new PicoInferenceInvalidStateException("Attempted to call PicoInference process after delete.");
         }
 
         int program_index = -1;
@@ -98,29 +98,29 @@ public class Picoinference {
             }
         }
         if (program_index == -1) {
-            throw new PicoinferenceInvalidArgumentException("Not a valid program.");
+            throw new PicoInferenceInvalidArgumentException("Not a valid program.");
         }
 
         try {
             for (int i = 0; i < outputs.length; i++) {
-                PicoinferenceNative.allocate(handle, i, outputs[i].length);
+                PicoInferenceNative.allocate(handle, i, outputs[i].length);
             }
             for (int i = 0; i < inputs.length; i++) {
-                PicoinferenceNative.allocate(handle, outputs.length + i, inputs[i].length);
+                PicoInferenceNative.allocate(handle, outputs.length + i, inputs[i].length);
             }
 
             for (int i = 0; i < inputs.length; i++) {
-                PicoinferenceNative.copyTo(handle, outputs.length + i, inputs[i], 0, inputs[i].length);
+                PicoInferenceNative.copyTo(handle, outputs.length + i, inputs[i], 0, inputs[i].length);
             }
 
-            PicoinferenceNative.execute(handle, program_index);
+            PicoInferenceNative.execute(handle, program_index);
 
             for (int i = 0; i < outputs.length; i++) {
-                PicoinferenceNative.copyFrom(handle, i, outputs[i], 0, outputs[i].length);
+                PicoInferenceNative.copyFrom(handle, i, outputs[i], 0, outputs[i].length);
             }
         } finally {
             for (int i = 0; i < outputs.length + inputs.length; i++) {
-                PicoinferenceNative.free(handle, i);
+                PicoInferenceNative.free(handle, i);
             }
         }
     }
@@ -131,7 +131,7 @@ public class Picoinference {
      * @return Version.
      */
     public String getVersion() {
-        return PicoinferenceNative.getVersion();
+        return PicoInferenceNative.getVersion();
     }
 
     private static String extractResource(Context context,
@@ -180,13 +180,13 @@ public class Picoinference {
 
         /**
          */
-        public Picoinference build(Context context) throws PicoinferenceException {
+        public PicoInference build(Context context) throws PicoInferenceException {
             if (accessKey == null || accessKey.equals("")) {
-                throw new PicoinferenceInvalidArgumentException("No accessKey provided to Picoinference.");
+                throw new PicoInferenceInvalidArgumentException("No accessKey provided to PicoInference.");
             }
 
             if (modelPath == null || modelPath.equals("")) {
-                throw new PicoinferenceInvalidArgumentException("No modelPath provided to Picoinference.");
+                throw new PicoInferenceInvalidArgumentException("No modelPath provided to PicoInference.");
             } else {
                 File modelFile = new File(modelPath);
                 String modelFilename = modelFile.getName();
@@ -196,7 +196,7 @@ public class Picoinference {
                                 context.getAssets().open(modelPath),
                                 modelFilename);
                     } catch (IOException ex) {
-                        throw new PicoinferenceIOException(ex);
+                        throw new PicoInferenceIOException(ex);
                     }
                 }
             }
@@ -205,7 +205,7 @@ public class Picoinference {
                 device = "best";
             }
 
-            return new Picoinference(
+            return new PicoInference(
                     accessKey,
                     modelPath,
                     iface,
