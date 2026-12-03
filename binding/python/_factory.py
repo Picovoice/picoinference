@@ -20,33 +20,20 @@ def create(
         device: Optional[str] = None,
         library_path: Optional[str] = None) -> PicoInference:
     """
-    Factory method for Rhino Speech-to-Intent engine.
+    Factory method for picoInference engine.
 
     :param access_key: AccessKey obtained from Picovoice Console (https://console.picovoice.ai/).
-    :param context_path: Absolute path to file containing context model (file with `.rhn` extension. A context
-    represents the set of expressions (spoken commands), intents, and intent arguments (slots) within a domain of
-    interest.
-    :param library_path: Absolute path to Rhino's dynamic library. If not set it will be set to the default
-    location.
-    :param model_path: Absolute path to the file containing model parameters. If not set it will be set to the default
-    location.
+    :param model_path: Absolute path to the file containing model parameters.
+    :param programs: A sequence of strings representing the programs defined in the model file.
     :param device: String representation of the device (e.g., CPU or GPU) to use. If set to `best`, the most
     suitable device is selected automatically. If set to `gpu`, the engine uses the first available GPU device.
     To select a specific GPU device, set this argument to `gpu:${GPU_INDEX}`, where `${GPU_INDEX}` is the index
     of the target GPU. If set to`cpu`, the engine will run on the CPU with the default number of threads. To
     specify the number of threads, set this argument to `cpu:${NUM_THREADS}`, where `${NUM_THREADS}` is the
     desired number of threads.
-    :param sensitivity: Inference sensitivity. It should be a number within [0, 1]. A higher sensitivity value
-    results in fewer misses at the cost of (potentially) increasing the erroneous inference rate.
-    :param endpoint_duration_sec: Endpoint duration in seconds. An endpoint is a chunk of silence at the end of an
-    utterance that marks the end of spoken command. It should be a positive number within [0.5, 5]. A lower endpoint
-    duration reduces delay and improves responsiveness. A higher endpoint duration assures Rhino doesn't return
-    inference preemptively in case the user pauses before finishing the request.
-    :param require_endpoint: If set to `True`, Rhino requires an endpoint (a chunk of silence) after the spoken command.
-    If set to `False`, Rhino tries to detect silence, but if it cannot, it still will provide inference regardless.
-    Set to `False` only if operating in an environment with overlapping speech (e.g. people talking in the
-    background).
-    :return An instance of Rhino Speech-to-Intent engine.
+    :param library_path: Absolute path to Rhino's dynamic library. If not set it will be set to the default
+    location.
+    :return An instance of picoInference engine.
     """
 
     if library_path is None:
@@ -65,10 +52,10 @@ def create(
 
 def available_devices(library_path: Optional[str] = None) -> Sequence[str]:
     """
-    Lists all available devices that Rhino can use for inference. Each entry in the list can be the `device` argument
-    of `.create` factory method or `Rhino` constructor.
-    :param library_path: Absolute path to Rhino's dynamic library. If not set it will be set to the default location.
-    :return: List of all available devices that Rhino can use for inference.
+    Lists all available devices that picoInference can use for inference. Each entry in the list can be the `device` argument
+    of `.create` factory method or `PicoInference` constructor.
+    :param library_path: Absolute path to picoInference's dynamic library. If not set it will be set to the default location.
+    :return: List of all available devices that picoInference can use for inference.
     """
 
     if library_path is None:

@@ -87,12 +87,7 @@ class PicoInferenceActivationRefusedError(PicoInferenceError):
 
 class PicoInference(object):
     """
-    Python binding for Rhino Speech-to-Intent engine. It directly infers the user's intent from spoken commands in
-    real-time. Rhino processes incoming audio in consecutive frames and indicates if the inference is finalized. When
-    finalized, the inferred intent can be retrieved as structured data in the form of an intent string and pairs of
-    slots and values. The number of samples per frame can be attained by calling `.frame_length`. The incoming audio
-    needs to have a sample rate equal to `.sample_rate` and be 16-bit linearly-encoded. Rhino operates on single-channel
-    audio.
+    Python binding for picoInference engine.
     """
 
     class PicovoiceStatuses(Enum):
@@ -137,27 +132,16 @@ class PicoInference(object):
         """
         Constructor.
 
-        :param access_key: AccessKey obtained from Picovoice Console (https://console.picovoice.ai/).
         :param library_path: Absolute path to Rhino's dynamic library.
-        :param model_path: Absolute path to file containing model parameters.
+        :param access_key: AccessKey obtained from Picovoice Console (https://console.picovoice.ai/).
+        :param model_path: Absolute path to the file containing model parameters.
+        :param programs: A sequence of strings representing the programs defined in the model file.
         :param device: String representation of the device (e.g., CPU or GPU) to use. If set to `best`, the most
         suitable device is selected automatically. If set to `gpu`, the engine uses the first available GPU device.
         To select a specific GPU device, set this argument to `gpu:${GPU_INDEX}`, where `${GPU_INDEX}` is the index
         of the target GPU. If set to`cpu`, the engine will run on the CPU with the default number of threads. To
         specify the number of threads, set this argument to `cpu:${NUM_THREADS}`, where `${NUM_THREADS}` is the
         desired number of threads.
-        :param context_path: Absolute path to file containing context parameters. A context represents the set of
-        expressions (spoken commands), intents, and intent arguments (slots) within a domain of interest.
-        :param sensitivity: Inference sensitivity. It should be a number within [0, 1]. A higher sensitivity value
-        results in fewer misses at the cost of (potentially) increasing the erroneous inference rate.
-        :param endpoint_duration_sec: Endpoint duration in seconds. An endpoint is a chunk of silence at the end of an
-        utterance that marks the end of spoken command. It should be a positive number within [0.5, 5]. A lower endpoint
-        duration reduces delay and improves responsiveness. A higher endpoint duration assures Rhino doesn't return
-        inference preemptively in case the user pauses before finishing the request.
-        require_endpoint: If set to `True`, Rhino requires an endpoint (a chunk of silence) after the spoken command.
-        If set to `False`, Rhino tries to detect silence, but if it cannot, it still will provide inference regardless.
-        Set to `False` only if operating in an environment with overlapping speech (e.g. people talking in the
-        background).
         """
 
         if not access_key:
@@ -252,13 +236,11 @@ class PicoInference(object):
             outputs: Sequence[bytearray],
             inputs: Sequence[bytes]) -> None:
         """
-        Processes a frame of audio and emits a flag indicating if the inference is finalized. When finalized,
-        `.get_inference()` should be called to retrieve the intent and slots, if the spoken command is considered valid.
+        Runs a given program on the output and input aguments.
 
-        :param pcm: A frame of audio samples. The number of samples per frame can be attained by calling
-        `.frame_length`. The incoming audio needs to have a sample rate equal to `.sample_rate` and be 16-bit
-        linearly-encoded. Rhino operates on single-channel audio.
-        :return: Flag indicating if the inference is finalized.
+        :param program: Program name. Must match one of the programs provided during init.
+        :param outputs: A sequence of mutable bytearrays that program outputs will be written to.
+        :param inputs: A sequence of immutable bytes objects that program reads as inputs.
         """
 
         if program not in self._programs:
