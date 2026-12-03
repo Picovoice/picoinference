@@ -30,7 +30,7 @@ access_key = "${ACCESS_KEY}" # AccessKey obtained from Picovoice Console (https:
 model_path = "${MODEL_PATH}"
 programs = ["${PROGRAM_NAME}"]
 
-engine = picoinference.create(
+handle = picoinference.create(
     access_key=access_key,
     model_path=model_path,
     programs=programs)
@@ -44,13 +44,13 @@ Run one or more of the defined programs in the model:
 outputs = [...]
 inputs = [...]
 
-engine.run("${PROGRAM_NAME}", outputs, inputs)
+handle.run("${PROGRAM_NAME}", outputs, inputs)
 ```
 
 When done resources have to be released explicitly:
 
 ```python
-engine.delete()
+handle.delete()
 ```
 
 ## Demos
