@@ -2,8 +2,8 @@ apply plugin: 'com.android.library'
 
 ext {
     PUBLISH_GROUP_ID = 'ai.picovoice'
-    PUBLISH_VERSION = '4.1.0'
-    PUBLISH_ARTIFACT_ID = 'rhino-android'
+    PUBLISH_VERSION = '1.0.0'
+    PUBLISH_ARTIFACT_ID = 'picoinference-android'
 }
 
 android {
@@ -34,22 +34,16 @@ if (file("${rootDir}/publish-mavencentral.gradle").exists()) {
     apply from: "${rootDir}/publish-mavencentral.gradle"
 }
 
-dependencies {
-    implementation "ai.picovoice:android-voice-processor:1.0.2"
-    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
-    implementation 'org.yaml:snakeyaml:2.6'
-}
-
 task copyLibs(type: Copy) {
     from("${rootDir}/../../../lib/android")
     into("${rootDir}/rhino/src/main/jniLibs")
 }
 
-task copyParams(type: Copy) {
-    from("${rootDir}/../../../lib/common")
-    include('rhino_params.pv')
-    into("${rootDir}/rhino/src/main/res/raw")
-}
+// task copyParams(type: Copy) {
+//     from("${rootDir}/../../../lib/common")
+//     include('rhino_params.pv')
+//     into("${rootDir}/rhino/src/main/res/raw")
+// }
 
 preBuild.dependsOn(copyLibs)
-preBuild.dependsOn(copyParams)
+// preBuild.dependsOn(copyParams)

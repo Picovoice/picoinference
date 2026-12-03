@@ -10,7 +10,7 @@
     limitations under the License.
 */
 
-package ai.picovoice.picoinference;
+package ai.picovoice.picoinference.exception;
 
 public class PicoinferenceActivationLimitException extends PicoinferenceException {
     public PicoinferenceActivationLimitException(Throwable cause) {

@@ -11,6 +11,7 @@
 */
 
 package ai.picovoice.picoinference;
+import ai.picovoice.picoinference.exception.PicoinferenceException;
 
 class PicoinferenceNative {
     static native long init(
@@ -48,4 +49,8 @@ class PicoinferenceNative {
         int sizeBytes) throws PicoinferenceException;
 
     static native String getVersion();
+
+    static native void setSdk(String sdk);
+
+    static native String[] listHardwareDevices() throws RhinoException;
 }

@@ -1,2 +1,2 @@
-include ':rhino'
-rootProject.name = "Rhino"
+include ':picoinference'
+rootProject.name = "Picoinference"
