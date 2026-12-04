@@ -105,7 +105,7 @@ public class PicoInference {
         int programIndex = -1;
         for (int i = 0; i < this.programs.length; i++) {
             if (this.programs[i].equals(program)) {
-                program_index = i;
+                programIndex = i;
                 break;
             }
         }
