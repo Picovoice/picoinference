@@ -89,7 +89,7 @@ public class PicoInference {
     }
 
     /**
-     * Runs a given program on the output and input aguments.
+     * Runs a given program on the output and input arguments.
      * 
      * @param program Program name. Must match one of the programs provided during init.
      * @param outputs An array of mutable bytearrays that program outputs will be written to.

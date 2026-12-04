@@ -52,9 +52,10 @@ def create(
 
 def available_devices(library_path: Optional[str] = None) -> Sequence[str]:
     """
-    Lists all available devices that picoInference can use for inference. Each entry in the list can be the `device` argument
-    of `.create` factory method or `PicoInference` constructor.
-    :param library_path: Absolute path to picoInference's dynamic library. If not set it will be set to the default location.
+    Lists all available devices that picoInference can use for inference. Each entry in the list can be the
+    `device` argument of `.create` factory method or `PicoInference` constructor.
+    :param library_path: Absolute path to picoInference's dynamic library. If not set it will be set to the
+    default location.
     :return: List of all available devices that picoInference can use for inference.
     """
 

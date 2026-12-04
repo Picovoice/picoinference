@@ -1,4 +1,5 @@
 aarch
+addi
 Alexa
 androidx
 armeabi
@@ -26,7 +27,6 @@ Compat
 constraintlayout
 cortado
 cozinha
-crhino
 cstring
 cuda
 cwrap
@@ -91,6 +91,7 @@ packagr
 pathbuf
 pathstr
 pico
+picoinference
 Picovoice
 Podfile
 Prefs
@@ -99,8 +100,6 @@ pthread
 pubspec
 pvbase
 pvrecorder
-pvrhino
-pvrhinodemo
 reactnative
 Readables
 Realtek
@@ -108,11 +107,6 @@ recyclerview
 Renderless
 repr
 RGBO
-rhinodemo
-rhinofiledemo
-rhinomicdemo
-rhinotestapp
-rhinotraindemo
 rodio
 rosado
 RTLD

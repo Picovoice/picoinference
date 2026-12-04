@@ -236,7 +236,7 @@ class PicoInference(object):
             outputs: Sequence[bytearray],
             inputs: Sequence[bytes]) -> None:
         """
-        Runs a given program on the output and input aguments.
+        Runs a given program on the output and input arguments.
 
         :param program: Program name. Must match one of the programs provided during init.
         :param outputs: A sequence of mutable bytearrays that program outputs will be written to.

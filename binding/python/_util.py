@@ -12,7 +12,6 @@
 import logging
 import os
 import platform as pf
-import requests
 import subprocess
 from io import StringIO
 from ruamel.yaml import YAML
