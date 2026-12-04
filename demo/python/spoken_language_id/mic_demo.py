@@ -25,12 +25,16 @@ def main():
     parser.add_argument("--picoinference-model-path", type=str, required=True)
     parser.add_argument("--picoinference-config-path", type=str, required=True)
     parser.add_argument("--num-threads", type=int, default=1)
+    parser.add_argument("--window-length", type=int, default=4)
+    parser.add_argument("--minimum-confidence", type=int, default=0.2)
     args = parser.parse_args()
 
     access_key = str(args.access_key)
     picoinference_model_path = os.path.abspath(args.picoinference_model_path)
     picoinference_config_path = os.path.abspath(args.picoinference_config_path)
     num_threads = int(args.num_threads)
+    window_length = int(args.window_length)
+    minimum_confidence = float(args.minimum_confidence)
 
     with open(picoinference_config_path, mode="r", encoding="utf-8") as fd:
         config = json.load(fd)
@@ -59,7 +63,7 @@ def main():
         waveform = torch.tensor([], dtype=torch.float32)
         for chunk in audio_stream(sample_rate):
             waveform = torch.cat([waveform, chunk], dim=1)
-            waveform = waveform[:, :sample_rate*10]
+            waveform = waveform[:, -sample_rate*window_length:]
             waveform_duration = waveform.size(1) / sample_rate
 
             start_time = time.time()
@@ -89,7 +93,10 @@ def main():
             end_time = time.time()
             rtf = (end_time - start_time) / waveform_duration
 
-            print(f"\r{label} ({score.item():.02f}) RTF={rtf:.02f}" + " " * 20, end="\r", flush=True)
+            if score < minimum_confidence:
+                print(f"\r(Language confidence below threshold) RTF={rtf:.02f}    ", end="\r", flush=True)
+            else:
+                print(f"\r{label} ({score.item():.02f}) RTF={rtf:.02f}" + " " * 20, end="\r", flush=True)
     except KeyboardInterrupt:
         pass
 
