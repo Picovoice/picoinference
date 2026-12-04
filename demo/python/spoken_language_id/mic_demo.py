@@ -87,8 +87,9 @@ def main():
 
             log_probabilities = torch.frombuffer(output_buffer, dtype=torch.float32).reshape(1, 1, num_classes)
 
-            score, index = torch.max(torch.exp(log_probabilities), dim=-1)
-            label = config["classes"][int(index.item())]
+            with torch.no_grad(), torch.inference_mode():
+                score, index = torch.max(torch.exp(log_probabilities), dim=-1)
+                label = config["classes"][int(index.item())]
 
             end_time = time.time()
             rtf = (end_time - start_time) / waveform_duration

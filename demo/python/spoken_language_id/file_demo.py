@@ -91,10 +91,11 @@ def main() -> None:
 
     picoinference_end_time = time.time()
 
-    speechbrain_score, speechbrain_index = torch.max(torch.exp(speechbrain_log_probabilities), dim=-1)
-    picoinference_score, picoinference_index = torch.max(torch.exp(picoinference_log_probabilities), dim=-1)
-    speechbrain_label = label_encoder.decode_ndim(int(speechbrain_index.item()))
-    picoinference_label = label_encoder.decode_ndim(int(picoinference_index.item()))
+    with torch.no_grad(), torch.inference_mode():
+        speechbrain_score, speechbrain_index = torch.max(torch.exp(speechbrain_log_probabilities), dim=-1)
+        picoinference_score, picoinference_index = torch.max(torch.exp(picoinference_log_probabilities), dim=-1)
+        speechbrain_label = label_encoder.decode_ndim(int(speechbrain_index.item()))
+        picoinference_label = label_encoder.decode_ndim(int(picoinference_index.item()))
 
     picoinference_model.run("cleanup", [], [])
     picoinference_model.delete()
