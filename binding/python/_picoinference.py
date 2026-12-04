@@ -136,12 +136,10 @@ class PicoInference(object):
         :param access_key: AccessKey obtained from Picovoice Console (https://console.picovoice.ai/).
         :param model_path: Absolute path to the file containing model parameters.
         :param programs: A sequence of strings representing the programs defined in the model file.
-        :param device: String representation of the device (e.g., CPU or GPU) to use. If set to `best`, the most
-        suitable device is selected automatically. If set to `gpu`, the engine uses the first available GPU device.
-        To select a specific GPU device, set this argument to `gpu:${GPU_INDEX}`, where `${GPU_INDEX}` is the index
-        of the target GPU. If set to`cpu`, the engine will run on the CPU with the default number of threads. To
-        specify the number of threads, set this argument to `cpu:${NUM_THREADS}`, where `${NUM_THREADS}` is the
-        desired number of threads.
+        :param device: String representation of the device (e.g., CPU) to use. If set to `best`, the most
+        suitable device is selected automatically. If set to`cpu`, the engine will run on the CPU with the
+        default number of threads. To specify the number of threads, set this argument to `cpu:${NUM_THREADS}`,
+        where `${NUM_THREADS}` is the desired number of threads.
         """
 
         if not access_key:
