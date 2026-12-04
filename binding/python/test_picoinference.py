@@ -14,7 +14,7 @@ import struct
 import sys
 import unittest
 
-from _picoinference import PicoInference, PicoInferenceError, list_hardware_devices
+from _picoinference import PicoInference, list_hardware_devices
 from _util import pv_library_path
 
 

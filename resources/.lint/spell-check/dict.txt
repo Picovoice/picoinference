@@ -10,6 +10,7 @@ bagno
 behaviour
 beleuchtung
 bleu
+bytearrays
 calcsize
 camelcase
 ccall
@@ -93,6 +94,7 @@ pathstr
 pico
 picoinference
 Picovoice
+PINF
 Podfile
 Prefs
 println

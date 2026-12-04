@@ -132,7 +132,7 @@ class PicoInference(object):
         """
         Constructor.
 
-        :param library_path: Absolute path to Rhino's dynamic library.
+        :param library_path: Absolute path to picoInference's dynamic library.
         :param access_key: AccessKey obtained from Picovoice Console (https://console.picovoice.ai/).
         :param model_path: Absolute path to the file containing model parameters.
         :param programs: A sequence of strings representing the programs defined in the model file.

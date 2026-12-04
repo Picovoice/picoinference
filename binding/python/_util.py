@@ -13,12 +13,8 @@ import logging
 import os
 import platform as pf
 import subprocess
-from io import StringIO
-from ruamel.yaml import YAML
-from ruamel.yaml.error import YAMLError
-from typing import Dict, Optional, Sequence, Set
 
-log = logging.getLogger('RHN')
+log = logging.getLogger('PINF')
 log.setLevel(logging.WARNING)
 
 
@@ -50,11 +46,6 @@ def _pv_linux_machine(machine):
         return 'cortex-a72' + arch_info
     elif "0xd0b" == cpu_part:
         return "cortex-a76" + arch_info
-    elif machine == 'armv7l':
-        log.warning(
-            'WARNING: Please be advised that this device (CPU part = %s) is not officially supported by Picovoice. '
-            'Falling back to the armv6-based (Raspberry Pi Zero) library. This is not tested nor optimal.' % cpu_part)
-        return 'arm11'
     else:
         raise NotImplementedError("Unsupported CPU: '%s'." % cpu_part)
 
