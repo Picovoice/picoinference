@@ -6,7 +6,7 @@ Replace `"${YOUR_ACCESS_KEY_HERE}"` inside [MainActivity.java](spokenlanguageid-
 with your AccessKey obtained from [Picovoice Console](https://console.picovoice.ai/).
 
 Copy your model file into the [spokenlanguageid-demo-app/src/main/assets](spokenlanguageid-demo-app/src/main/assets) drectory.
-Ensure the value of model name variable `modelName` in [Hyperparameters.java](pokenlanguageid-demo-app/src/main/java/ai/picovoice/picoinferencedemo/Hyperparameters.java) matches the filename of the copied model.
+Ensure the value of model name variable `modelName` in [Hyperparameters.java](spokenlanguageid-demo-app/src/main/java/ai/picovoice/picoinferencedemo/Hyperparameters.java) matches the filename of the copied model.
 
 ## AccessKey
 

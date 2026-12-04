@@ -176,3 +176,17 @@ xcshareddata
 XCTEST
 xcuitest
 xcworkspace
+éclairage
+XCTEST
+ecapa
+fbank
+Fbank
+fbanks
+Fbanks
+Filterbank
+Freqs
+Hyperparameters
+Mels
+speechbrain
+spokenlanguageiddemo
+voxlingua
