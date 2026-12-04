@@ -234,7 +234,7 @@ public class PicoInference {
             }
 
             if (device == null) {
-                device = "best";
+                device = "cpu:1";
             }
 
             return new PicoInference(

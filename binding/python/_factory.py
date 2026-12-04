@@ -38,7 +38,7 @@ def create(
         library_path = pv_library_path('')
 
     if device is None:
-        device = "best"
+        device = "cpu:1"
 
     return PicoInference(
         library_path=library_path,
