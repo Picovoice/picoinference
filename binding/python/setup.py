@@ -75,6 +75,6 @@ setuptools.setup(
         "Programming Language :: Python :: 3",
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
     ],
-    python_requires='>=3.9',
-    keywords="Large Language Model, LLM, Generative AI, GenAI, Llama, Mistral, Mixtral, Gemma, Phi",
+    python_requires='>=3.10',
+    keywords="ai, inference, runtime, optimization, quantization, model, machine-learning, deep-learning, pytorch",
 )

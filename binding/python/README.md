@@ -4,7 +4,7 @@ Made in Vancouver, Canada by [Picovoice](https://picovoice.ai)
 
 ## Compatibility
 
-- Python 3.9+
+- Python 3.10+
 - Runs on Linux (x86_64), macOS (x86_64, arm64), Windows (x86_64, arm64), and Raspberry Pi (4, 5).
 
 ## Installation
@@ -28,9 +28,9 @@ import picoinference
 
 access_key = "${ACCESS_KEY}" # AccessKey obtained from Picovoice Console (https://console.picovoice.ai/)
 model_path = "${MODEL_PATH}"
-programs = ["${PROGRAM_NAME}"]
+programs = ["${PROGRAM_NAME}"] # e.g. 'init', 'process', 'cleanup'
 
-handle = picoinference.create(
+picoinference = picoinference.create(
     access_key=access_key,
     model_path=model_path,
     programs=programs)
@@ -44,13 +44,13 @@ Run one or more of the defined programs in the model:
 outputs = [...]
 inputs = [...]
 
-handle.run("${PROGRAM_NAME}", outputs, inputs)
+picoinference.run("${PROGRAM_NAME}", outputs, inputs)
 ```
 
 When done resources have to be released explicitly:
 
 ```python
-handle.delete()
+picoinference.delete()
 ```
 
 ## Demos
