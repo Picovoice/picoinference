@@ -36,7 +36,7 @@ android {
     compileSdk defaultTargetSdkVersion
 
     defaultConfig {
-        applicationId "ai.picovoice.rhino.testapp"
+        applicationId "ai.picovoice.picoinference.testapp"
         minSdkVersion 21
         targetSdkVersion defaultTargetSdkVersion
         versionCode 1
@@ -74,81 +74,24 @@ android {
         testBuildType("release")
     }
 
-    def testDataFile = file('../../../../resources/.test/test_data.json')
-    def parsedJson = new JsonSlurper().parseText(testDataFile.text)
-    def languages = []
-    parsedJson.tests.within_context.each { t ->
-        languages.add([t.language, t.context_name])
+    task("copyPrograms", type: Copy) {
+        from("$projectDir/../../../../resources/.test/")
+        include("test_addi64.pv")
+        into("$projectDir/src/main/assets/programs")
     }
 
-    flavorDimensions "language"
-    productFlavors {
-        en {
-            getIsDefault().set(true)
-        }
-
-        languages.each { languageInfo ->
-            "${languageInfo.get(0)}" {
-                applicationIdSuffix ".${languageInfo.get(0)}"
-                ext.contextName = "${languageInfo.get(1)}"
-            }
-        }
-
-        all { flavor ->
-            delete fileTree("$projectDir/src/main/assets") {
-                exclude '**/.gitkeep'
-            }
-            String suffix = (flavor.name != "en") ? "_${flavor.name}" : ""
-            task("${flavor.name}CopyParams", type: Copy) {
-                from("$projectDir/../../../../lib/common/")
-                include("rhino_params${suffix}.pv")
-                into("$projectDir/src/main/assets/models")
-            }
-            task("${flavor.name}CopyContext", type: Copy) {
-                description = "Copy ${flavor.name} resources"
-                from("$projectDir/../../../../resources/contexts${suffix}/android")
-                include("${flavor.ext.contextName}_android.rhn")
-                into("$projectDir/src/main/assets/contexts")
-                rename { String fileName ->
-                    fileName.replace("_android", "").replace(" ", "_")
-                }
-            }
-            task("${flavor.name}ContextName") {
-                resValue 'string', 'pvContextName', flavor.ext.contextName
-            }
-            task("${flavor.name}CopyAudio", type: Copy) {
-                description = "Copy ${flavor.name} audio resources"
-                from("$projectDir/../../../../resources/audio_samples/")
-                include("test_within_context${suffix}.wav")
-                into("$projectDir/src/main/assets/audio_samples")
-            }
-        }
-    }
     sourceSets {
         androidTest {
             java {
                 if (System.getProperty("testBuildType", "debug") == "perf") {
                     exclude "**/StandardTests.java"
-                    exclude "**/LanguageOutOfContextTests.java"
-                    exclude "**/LanguageWithinContextTests.java"
                     exclude "**/IntegrationTest.java"
-                    exclude "**/TrainTests.java"
                 } else if (System.getProperty("testBuildType", "debug") == "integ") {
                     exclude "**/StandardTests.java"
-                    exclude "**/LanguageOutOfContextTests.java"
-                    exclude "**/LanguageWithinContextTests.java"
-                    exclude "**/PerformanceTest.java"
-                    exclude "**/TrainTests.java"
-                } else if (System.getProperty("testBuildType", "debug") == "train") {
-                    exclude "**/StandardTests.java"
-                    exclude "**/LanguageOutOfContextTests.java"
-                    exclude "**/LanguageWithinContextTests.java"
-                    exclude "**/IntegrationTest.java"
                     exclude "**/PerformanceTest.java"
                 } else {
                     exclude "**/IntegrationTest.java"
                     exclude "**/PerformanceTest.java"
-                    exclude "**/TrainTests.java"
                 }
             }
         }
@@ -156,7 +99,8 @@ android {
     lint {
         abortOnError false
     }
-    namespace 'ai.picovoice.rhino.testapp'
+
+    namespace 'ai.picovoice.picoinference.testapp'
 }
 
 dependencies {
@@ -165,7 +109,8 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     implementation 'com.google.code.gson:gson:2.10'
     implementation 'com.google.errorprone:error_prone_annotations:2.36.0'
-    implementation 'ai.picovoice:rhino-android:4.1.0'
+    // implementation 'ai.picovoice:picoinference-android:1.0.0'
+    implementation files("../../PicoInference/picoinference/build/outputs/aar/picoinference-release.aar")
 
     // Espresso UI Testing
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
@@ -177,21 +122,6 @@ dependencies {
 }
 
 afterEvaluate {
-    android.productFlavors.all {
-        flavor ->
-            tasks."merge${flavor.name.capitalize()}DebugAssets".dependsOn "${flavor.name}CopyParams"
-            tasks."merge${flavor.name.capitalize()}ReleaseAssets".dependsOn "${flavor.name}CopyParams"
-            tasks."merge${flavor.name.capitalize()}DebugAssets".dependsOn "${flavor.name}CopyContext"
-            tasks."merge${flavor.name.capitalize()}ReleaseAssets".dependsOn "${flavor.name}CopyContext"
-            tasks."merge${flavor.name.capitalize()}DebugAssets".dependsOn "${flavor.name}ContextName"
-            tasks."merge${flavor.name.capitalize()}ReleaseAssets".dependsOn "${flavor.name}ContextName"
-            tasks."merge${flavor.name.capitalize()}DebugAssets".dependsOn "${flavor.name}CopyAudio"
-            tasks."merge${flavor.name.capitalize()}ReleaseAssets".dependsOn "${flavor.name}CopyAudio"
-            tasks."generate${flavor.name.capitalize()}ReleaseLintVitalReportModel".dependsOn "${flavor.name}CopyParams"
-            tasks."generate${flavor.name.capitalize()}ReleaseLintVitalReportModel".dependsOn "${flavor.name}CopyContext"
-            tasks."generate${flavor.name.capitalize()}ReleaseLintVitalReportModel".dependsOn "${flavor.name}CopyAudio"
-            tasks."lintVitalAnalyze${flavor.name.capitalize()}Release".dependsOn "${flavor.name}CopyParams"
-            tasks."lintVitalAnalyze${flavor.name.capitalize()}Release".dependsOn "${flavor.name}CopyContext"
-            tasks."lintVitalAnalyze${flavor.name.capitalize()}Release".dependsOn "${flavor.name}CopyAudio"
-    }
+    tasks."mergeDebugAssets".dependsOn "copyPrograms"
+    tasks."mergeReleaseAssets".dependsOn "copyPrograms"
 }

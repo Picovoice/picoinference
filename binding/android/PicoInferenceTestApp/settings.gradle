@@ -1,2 +1,2 @@
-include ':rhino'
-include ':rhino-test-app'
+include ':picoinference'
+include ':picoinference-test-app'

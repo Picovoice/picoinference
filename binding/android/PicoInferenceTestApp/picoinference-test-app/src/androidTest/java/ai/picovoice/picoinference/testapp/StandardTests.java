@@ -1,5 +1,5 @@
 /*
-    Copyright 2022-2024 Picovoice Inc.
+    Copyright 2026 Picovoice Inc.
 
     You may not use this file except in compliance with the license. A copy of the license is
     located in the "LICENSE" file accompanying this source.
@@ -10,10 +10,9 @@
     limitations under the License.
 */
 
-package ai.picovoice.rhino.testapp;
+package ai.picovoice.picoinference.testapp;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -21,10 +20,11 @@ import org.junit.runner.RunWith;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
-import ai.picovoice.rhino.Rhino;
-import ai.picovoice.rhino.RhinoException;
-import ai.picovoice.rhino.RhinoInference;
+import ai.picovoice.picoinference.PicoInference;
+import ai.picovoice.picoinference.PicoInferenceException;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -32,177 +32,34 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 public class StandardTests extends BaseTest {
 
     @Test
-    public void testInitSuccessSimple() throws RhinoException, IOException {
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        Rhino r = new Rhino.Builder()
+    public void testInitSuccess() throws PicoInferenceException, IOException {
+        File modelPath = new File(getModelFilepath("test_addi64.pv"));
+        String[] programs = new String[]{"init", "cleanup", "process"};
+
+        PicoInference p = new PicoInference.Builder()
                 .setAccessKey(accessKey)
-                .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
-                .build(appContext);
-
-        assertTrue(r.getVersion() != null && !r.getVersion().equals(""));
-        assertTrue(r.getFrameLength() > 0);
-        assertTrue(r.getSampleRate() > 0);
-        assertTrue(r.getContextInformation() != null && !r.getContextInformation().equals(""));
-
-        r.delete();
-    }
-
-    @Test
-    public void testInitSuccessWithCustomModelPath() throws RhinoException, IOException {
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        File modelPath = new File(getModelFilepath("rhino_params.pv"));
-        Rhino r = new Rhino.Builder()
-                .setAccessKey(accessKey)
-                .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
                 .setModelPath(modelPath.getAbsolutePath())
-                .build(appContext);
-
-        assertTrue(r.getContextInformation() != null && !r.getContextInformation().equals(""));
-        r.delete();
-    }
-
-    @Test
-    public void testInitSuccessWithCustomSensitivity() throws RhinoException, IOException {
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        Rhino r = new Rhino.Builder()
-                .setAccessKey(accessKey)
                 .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
-                .setSensitivity(0.7f)
+                .setPrograms(programs)
                 .build(appContext);
 
-        assertTrue(r.getContextInformation() != null && !r.getContextInformation().equals(""));
-        r.delete();
-    }
-
-    @Test
-    public void testInitSuccessWithCustomEndpointDurationSec() throws RhinoException, IOException {
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        Rhino r = new Rhino.Builder()
-                .setAccessKey(accessKey)
-                .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
-                .setEndpointDurationSec(3.0f)
-                .build(appContext);
-
-        assertTrue(r.getContextInformation() != null && !r.getContextInformation().equals(""));
-        r.delete();
-    }
-
-    @Test
-    public void testInitSuccessWithRequireEndpointFalse() throws RhinoException, IOException {
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        Rhino r = new Rhino.Builder()
-                .setAccessKey(accessKey)
-                .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
-                .setRequireEndpoint(false)
-                .build(appContext);
-
-        assertTrue(r.getContextInformation() != null && !r.getContextInformation().equals(""));
-        r.delete();
-    }
-
-    @Test
-    public void testInitFailWithMismatchedLanguage() throws IOException {
-        boolean didFail = false;
-        File contextPath = new File(getContextFilepath("de/beleuchtung_android.rhn"));
-        File modelPath = new File(getModelFilepath("rhino_params.pv"));
-        try {
-            new Rhino.Builder()
-                    .setAccessKey(accessKey)
-                    .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
-                    .setModelPath(modelPath.getAbsolutePath())
-                    .build(appContext);
-        } catch (RhinoException e) {
-            didFail = true;
-        }
-
-        assertTrue(didFail);
+        assertTrue(p.getVersion() != null && !p.getVersion().isEmpty());
+        p.delete();
     }
 
     @Test
     public void testInitFailWithNoAccessKey() throws IOException {
         boolean didFail = false;
-        File contextPath = new File(getContextFilepath("fr/éclairage_intelligent_android.rhn"));
+        File modelPath = new File(getModelFilepath("test_addi64.pv"));
+        String[] programs = new String[]{"init", "cleanup", "process"};
+
         try {
-            new Rhino.Builder()
-                    .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
-                    .build(appContext);
-        } catch (RhinoException e) {
-            didFail = true;
-        }
-
-        assertTrue(didFail);
-    }
-
-    @Test
-    public void testInitFailWithNoContext() {
-        boolean didFail = false;
-        try {
-            new Rhino.Builder()
-                    .setAccessKey(accessKey)
-                    .setDevice(device)
-                    .build(appContext);
-        } catch (RhinoException e) {
-            didFail = true;
-        }
-
-        assertTrue(didFail);
-    }
-
-    @Test
-    public void testInitFailWithInvalidContextPath() {
-        boolean didFail = false;
-        File contextPath = new File(testResourcesPath, "bad_path/bad_path.rhn");
-        try {
-            new Rhino.Builder()
-                    .setAccessKey(accessKey)
-                    .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
-                    .build(appContext);
-        } catch (RhinoException e) {
-            didFail = true;
-        }
-
-        assertTrue(didFail);
-    }
-
-    @Test
-    public void testInitFailWithInvalidModelPath() throws IOException {
-        boolean didFail = false;
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        File modelPath = new File(testResourcesPath, "bad_path/bad_path.pv");
-        try {
-            new Rhino.Builder()
-                    .setAccessKey(accessKey)
-                    .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
+            new PicoInference.Builder()
                     .setModelPath(modelPath.getAbsolutePath())
-                    .build(appContext);
-        } catch (RhinoException e) {
-            didFail = true;
-        }
-
-        assertTrue(didFail);
-    }
-
-    @Test
-    public void testInitFailWithInvalidSensitivity() throws IOException {
-        boolean didFail = false;
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        try {
-            new Rhino.Builder()
-                    .setAccessKey(accessKey)
                     .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
-                    .setSensitivity(10)
+                    .setPrograms(programs)
                     .build(appContext);
-        } catch (RhinoException e) {
+        } catch (PicoInferenceException e) {
             didFail = true;
         }
 
@@ -210,17 +67,19 @@ public class StandardTests extends BaseTest {
     }
 
     @Test
-    public void testInitFailWithInvalidEndpointDurationSec() throws IOException {
+    public void testInitFailWithInvalidModelPath() {
         boolean didFail = false;
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
+        File modelPath = new File(testResourcesPath, "bad_path/bad_path.pv");
+        String[] programs = new String[]{"init", "cleanup", "process"};
+
         try {
-            new Rhino.Builder()
+            new PicoInference.Builder()
                     .setAccessKey(accessKey)
+                    .setModelPath(modelPath.getAbsolutePath())
                     .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
-                    .setEndpointDurationSec(10.0f)
+                    .setPrograms(programs)
                     .build(appContext);
-        } catch (RhinoException e) {
+        } catch (PicoInferenceException e) {
             didFail = true;
         }
 
@@ -228,73 +87,50 @@ public class StandardTests extends BaseTest {
     }
 
     @Test
-    public void testInitFailWithWrongPlatform() throws IOException {
-        boolean didFail = false;
-        File contextPath = new File(getContextFilepath("en/coffee_maker_linux.rhn"));
-        try {
-            new Rhino.Builder()
-                    .setAccessKey(accessKey)
-                    .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
-                    .build(appContext);
-        } catch (RhinoException e) {
-            didFail = true;
-        }
+    public void testProcessSuccess() throws PicoInferenceException, IOException {
+        File modelPath = new File(getModelFilepath("test_addi64.pv"));
+        String[] programs = new String[]{"init", "cleanup", "process"};
 
-        assertTrue(didFail);
-    }
-
-
-    @Test
-    public void testInitWithNonAsciiModelName() throws RhinoException, IOException {
-        File contextPath = new File(getContextFilepath("es/iluminación_inteligente_android.rhn"));
-        File modelPath = new File(getModelFilepath("rhino_params_es.pv"));
-        Rhino r = new Rhino.Builder()
+        PicoInference p = new PicoInference.Builder()
                 .setAccessKey(accessKey)
-                .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
                 .setModelPath(modelPath.getAbsolutePath())
-                .build(appContext);
-
-        assertTrue(r.getContextInformation() != null && !r.getContextInformation().equals(""));
-        r.delete();
-    }
-
-    @Test
-    public void testReset() throws Exception {
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-
-        Rhino r = new Rhino.Builder()
-                .setAccessKey(accessKey)
                 .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
+                .setPrograms(programs)
                 .build(appContext);
 
-        File testAudio = new File(getAudioFilepath("test_within_context.wav"));
-        boolean isFinalized = processFileHelper(r, testAudio, 15);
-        assertFalse(isFinalized);
+        p.run("init", new byte[][]{}, new byte[][]{});
 
-        r.reset();
-        isFinalized = processFileHelper(r, testAudio, -1);
-        assertTrue(isFinalized);
+        byte[] outputBytes = new byte[8];
+        byte[] inputBytes = ByteBuffer.allocate(8)
+                        .order(ByteOrder.nativeOrder())
+                        .putLong(87L)
+                        .array();
 
-        RhinoInference inference = r.getInference();
-        assertTrue(inference.getIsUnderstood());
-        r.delete();
+        p.run("process", new byte[][]{outputBytes}, new byte[][]{inputBytes});
+        p.run("cleanup", new byte[][]{}, new byte[][]{});
+
+        long result = ByteBuffer.wrap(outputBytes)
+                        .order(ByteOrder.nativeOrder())
+                        .getLong();
+        p.delete();
+
+        assertEquals(210L, result);
     }
 
     @Test
     public void testErrorStack() throws IOException {
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
+        File modelPath = new File(getModelFilepath("test_addi64.pv"));
+        String[] programs = new String[]{"init", "cleanup", "process"};
 
         String[] error = {};
         try {
-            new Rhino.Builder()
+             new PicoInference.Builder()
                     .setAccessKey("invalid")
+                    .setModelPath(modelPath.getAbsolutePath())
                     .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
+                    .setPrograms(programs)
                     .build(appContext);
-        } catch (RhinoException e) {
+        } catch (PicoInferenceException e) {
             error = e.getMessageStack();
         }
 
@@ -302,12 +138,13 @@ public class StandardTests extends BaseTest {
         assertTrue(error.length <= 8);
 
         try {
-            new Rhino.Builder()
+            new PicoInference.Builder()
                     .setAccessKey("invalid")
+                    .setModelPath(modelPath.getAbsolutePath())
                     .setDevice(device)
-                    .setContextPath(contextPath.getAbsolutePath())
+                    .setPrograms(programs)
                     .build(appContext);
-        } catch (RhinoException e) {
+        } catch (PicoInferenceException e) {
             for (int i = 0; i < error.length; i++) {
                 assertEquals(e.getMessageStack()[i], error[i]);
             }

@@ -1,5 +1,5 @@
 /*
-    Copyright 2018-2023 Picovoice Inc.
+    Copyright 2026 Picovoice Inc.
 
     You may not use this file except in compliance with the license. A copy of the license is
     located in the "LICENSE" file accompanying this source.
@@ -10,7 +10,7 @@
     limitations under the License.
 */
 
-package ai.picovoice.rhino.testapp;
+package ai.picovoice.picoinference.testapp;
 
 
 import android.os.Bundle;
@@ -27,7 +27,6 @@ import androidx.core.content.ContextCompat;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,9 +36,8 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-import ai.picovoice.rhino.Rhino;
-import ai.picovoice.rhino.RhinoException;
-import ai.picovoice.rhino.RhinoInference;
+import ai.picovoice.picoinference.PicoInference;
+import ai.picovoice.picoinference.PicoInferenceException;
 
 
 public class MainActivity extends AppCompatActivity {
@@ -73,21 +71,21 @@ public class MainActivity extends AppCompatActivity {
         ArrayList<TestResult> results = new ArrayList<>();
 
         String modelFile = getModelFile();
-        String contextFile = getContextFile();
+        String[] programs = new String[]{"init", "cleanup", "process"};
 
         TestResult result = new TestResult();
         result.testName = "Test Init";
-        Rhino rhino = null;
+        PicoInference picoInference = null;
         try {
-            rhino = new Rhino.Builder()
+            picoInference = new PicoInference.Builder()
                     .setAccessKey(accessKey)
                     .setModelPath(modelFile)
-                    .setContextPath(contextFile)
+                    .setPrograms(programs)
                     .build(getApplicationContext());
             result.success = true;
-        } catch (RhinoException e) {
+        } catch (PicoInferenceException e) {
             result.success = false;
-            result.errorMessage = String.format("Failed to init rhino with '%s'", e);
+            result.errorMessage = String.format("Failed to init picoInference with '%s'", e);
         } finally {
             results.add(result);
         }
@@ -95,15 +93,8 @@ public class MainActivity extends AppCompatActivity {
         result = new TestResult();
         result.testName = "Test Process";
         try {
-            String suffix = "_" + BuildConfig.FLAVOR;
-            if (BuildConfig.FLAVOR == "en") {
-                suffix = "";
-            }
-
-            String audioPath = "audio_samples/test_within_context" + suffix + ".wav";
-
-            RhinoInference inference = processTestAudio(rhino, audioPath);
-            if (inference != null) {
+            long res = processInference(picoInference);
+            if (res == 210L) {
                 result.success = true;
             } else {
                 result.success = false;
@@ -119,14 +110,13 @@ public class MainActivity extends AppCompatActivity {
         result = new TestResult();
         result.testName = "Test Exception";
         try {
-            new Rhino.Builder()
+            new PicoInference.Builder()
                     .setAccessKey("")
                     .setModelPath(modelFile)
-                    .setContextPath(contextFile)
                     .build(getApplicationContext());
             result.success = false;
             result.errorMessage = "Init should have throw an exception";
-        } catch (RhinoException e) {
+        } catch (PicoInferenceException e) {
             result.success = true;
         } finally {
             results.add(result);
@@ -183,52 +173,24 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private String getModelFile() {
-        String suffix = (!BuildConfig.FLAVOR.equals("en")) ? String.format("_%s", BuildConfig.FLAVOR) : "";
-        return String.format("models/rhino_params%s.pv", suffix);
+        return "programs/test_addi64.pv";
     }
 
-    private String getContextFile() {
-        try {
-            String[] contexts = getApplicationContext().getAssets().list("contexts");
-            if (contexts.length > 0) {
-                return String.format("contexts/%s", contexts[0]);
-            } else {
-                return "";
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-            return "";
-        }
-    }
+    private long processInference(@NonNull PicoInference p) throws Exception {
+        p.run("init", new byte[][]{}, new byte[][]{});
 
-    private RhinoInference processTestAudio(@NonNull Rhino r, String audioPath) throws Exception {
-        File testAudio = new File(getApplicationContext().getFilesDir(), audioPath);
+        byte[] outputBytes = new byte[8];
+        byte[] inputBytes = ByteBuffer.allocate(8)
+                .order(ByteOrder.nativeOrder())
+                .putLong(87L)
+                .array();
 
-        if (!testAudio.exists()) {
-            testAudio.getParentFile().mkdirs();
-            extractFile(audioPath);
-        }
+        p.run("process", new byte[][]{outputBytes}, new byte[][]{inputBytes});
+        p.run("cleanup", new byte[][]{}, new byte[][]{});
 
-        FileInputStream audioInputStream = new FileInputStream(testAudio);
-
-        byte[] rawData = new byte[r.getFrameLength() * 2];
-        short[] pcm = new short[r.getFrameLength()];
-        ByteBuffer pcmBuff = ByteBuffer.wrap(rawData).order(ByteOrder.LITTLE_ENDIAN);
-
-        audioInputStream.skip(44);
-
-        while (audioInputStream.available() > 0) {
-            int numRead = audioInputStream.read(pcmBuff.array());
-            if (numRead == r.getFrameLength() * 2) {
-                pcmBuff.asShortBuffer().get(pcm);
-                boolean isFinalized = r.process(pcm);
-                if (isFinalized) {
-                    break;
-                }
-            }
-        }
-
-        return r.getInference();
+        return ByteBuffer.wrap(outputBytes)
+                .order(ByteOrder.nativeOrder())
+                .getLong();
     }
 
     private void extractFile(String filepath) throws IOException {

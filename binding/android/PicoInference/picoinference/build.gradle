@@ -6,6 +6,23 @@ ext {
     PUBLISH_ARTIFACT_ID = 'picoinference-android'
 }
 
+// ************** REMOVE AFTER RELEASE ********************
+apply plugin: 'maven-publish'
+publishing {
+    publications {
+        release(MavenPublication) {
+            groupId = "ai.picovoice"
+            artifactId = "picoinference-android"
+            version = "1.0.0"
+            artifact("$buildDir/outputs/aar/picoinference-release.aar")
+        }
+    }
+    repositories {
+        mavenLocal()
+    }
+}
+// ************** REMOVE AFTER RELEASE ********************
+
 android {
     compileSdkVersion defaultTargetSdkVersion
 
@@ -36,14 +53,7 @@ if (file("${rootDir}/publish-mavencentral.gradle").exists()) {
 
 task copyLibs(type: Copy) {
     from("${rootDir}/../../../lib/android")
-    into("${rootDir}/rhino/src/main/jniLibs")
+    into("${rootDir}/picoinference/src/main/jniLibs")
 }
 
-// task copyParams(type: Copy) {
-//     from("${rootDir}/../../../lib/common")
-//     include('rhino_params.pv')
-//     into("${rootDir}/rhino/src/main/res/raw")
-// }
-
 preBuild.dependsOn(copyLibs)
-// preBuild.dependsOn(copyParams)

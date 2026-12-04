@@ -11,7 +11,7 @@
 */
 
 package ai.picovoice.picoinference;
-import ai.picovoice.picoinference.exception.PicoInferenceException;
+import ai.picovoice.picoinference.PicoInferenceException;
 
 class PicoInferenceNative {
     static native long init(

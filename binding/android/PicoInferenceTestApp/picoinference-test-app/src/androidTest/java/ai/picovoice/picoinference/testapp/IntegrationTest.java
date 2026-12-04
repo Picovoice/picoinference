@@ -1,4 +1,4 @@
-package ai.picovoice.rhino.testapp;
+package ai.picovoice.picoinference.testapp;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
@@ -86,7 +86,7 @@ public class IntegrationTest {
     }
 
     @Test
-    public void testRhino() {
+    public void testPicoInference() {
         onView(withId(R.id.testButton)).perform(click());
         onView(withId(R.id.testResult)).perform(waitForText("Passed", 60000));
     }

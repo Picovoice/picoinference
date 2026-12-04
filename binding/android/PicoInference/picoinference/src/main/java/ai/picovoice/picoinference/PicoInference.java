@@ -20,9 +20,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-import ai.picovoice.picoinference.exception.*;
+import ai.picovoice.picoinference.*;
 
 /**
+ * Android binding for picoInference.
  */
 public class PicoInference {
     private static boolean isExtracted;
@@ -40,12 +41,28 @@ public class PicoInference {
     }
 
     /**
+     * Lists all available devices that picoInference can use for inference.
+     * Each entry in the list can be used as the `device` argument when initializing picoInference.
+     *
+     * @return Array of all available devices that picoInference can be used for inference.
+     * @throws PicoInferenceException if getting available devices fails.
      */
     public static String[] getAvailableDevices() throws PicoInferenceException {
         return PicoInferenceNative.listHardwareDevices();
     }
 
     /**
+     * Constructor.
+     *
+     * @param accessKey AccessKey obtained from Picovoice Console
+     * @param modelPath Absolute path to the file containing picoInference models.
+     * @param programs An array of strings representing the programs defined in the model file.
+     * @param device String representation of the device (e.g., CPU or GPU) to use. If set to `best`, the most
+     * suitable device is selected automatically. If set to `gpu`, the engine uses the first available GPU device. To select a specific
+     * GPU device, set this argument to `gpu:${GPU_INDEX}`, where `${GPU_INDEX}` is the index of the target GPU. If set to
+     * `cpu`, the engine will run on the CPU with the default number of threads. To specify the number of threads, set this
+     * argument to `cpu:${NUM_THREADS}`, where `${NUM_THREADS}` is the desired number of threads.
+     * @throws PicoInferenceException if there is an error while initializing picoInference.
      */
     private PicoInference(String accessKey,
                   String modelPath,
@@ -72,6 +89,12 @@ public class PicoInference {
     }
 
     /**
+     * Runs a given program on the output and input aguments.
+     * 
+     * @param program Program name. Must match one of the programs provided during init.
+     * @param outputs An array of mutable bytearrays that program outputs will be written to.
+     * @param inputs An array of immutable bytes objects that program reads as inputs.
+     * @throws PicoInferenceException if there is an error while running picoInference.
      */
     public void run(String program, byte[][] outputs, byte[][] inputs) throws PicoInferenceException {
         if (handle == 0) {
@@ -139,6 +162,7 @@ public class PicoInference {
     }
 
     /**
+     * Builder for creating an instance of picoInference.
      */
     public static class Builder {
         private String accessKey = null;
@@ -146,27 +170,48 @@ public class PicoInference {
         private String[] programs = null;
         private String device = null;
 
+        /**
+         * Setter the AccessKey.
+         *
+         * @param accessKey AccessKey obtained from Picovoice Console
+         */
         public Builder setAccessKey(String accessKey) {
             this.accessKey = accessKey;
             return this;
         }
 
+        /**
+         * Setter for the absolute path to the file containing picoInference model parameters.
+         *
+         * @param modelPath Absolute path to the file containing picoInference model parameters.
+         */
         public Builder setModelPath(String modelPath) {
             this.modelPath = modelPath;
             return this;
         }
 
+        /**
+         * Setter for programs defined in the model file.
+         * 
+         * @param programs An array of strings representing the programs defined in the model file.
+         */
         public Builder setPrograms(String[] programs) {
             this.programs = programs;
             return this;
         }
 
+        /**
+         * Setter for device.
+         *
+         * @param device String representation of the device
+         */
         public Builder setDevice(String device) {
             this.device = device;
             return this;
         }
 
         /**
+         * Creates an instance of picoInference.
          */
         public PicoInference build(Context context) throws PicoInferenceException {
             if (accessKey == null || accessKey.equals("")) {

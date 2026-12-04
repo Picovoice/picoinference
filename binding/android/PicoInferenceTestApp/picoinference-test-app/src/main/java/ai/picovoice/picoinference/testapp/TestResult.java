@@ -1,4 +1,4 @@
-package ai.picovoice.rhino.testapp;
+package ai.picovoice.picoinference.testapp;
 
 public class TestResult {
     public String testName;

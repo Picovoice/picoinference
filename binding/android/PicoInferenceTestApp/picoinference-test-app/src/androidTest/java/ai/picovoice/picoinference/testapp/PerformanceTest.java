@@ -1,4 +1,4 @@
-package ai.picovoice.rhino.testapp;
+package ai.picovoice.picoinference.testapp;
 
 import static org.junit.Assert.assertTrue;
 
@@ -9,11 +9,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
-import ai.picovoice.rhino.Rhino;
+import ai.picovoice.picoinference.PicoInference;
 
 @RunWith(AndroidJUnit4.class)
 public class PerformanceTest extends BaseTest {
@@ -23,7 +22,7 @@ public class PerformanceTest extends BaseTest {
         String iterationString = appContext.getString(R.string.numTestIterations);
         String thresholdString = appContext.getString(R.string.performanceThresholdSec);
         Assume.assumeNotNull(thresholdString);
-        Assume.assumeFalse(thresholdString.equals(""));
+        Assume.assumeFalse(thresholdString.isEmpty());
 
         int numTestIterations = 100;
         try {
@@ -32,41 +31,38 @@ public class PerformanceTest extends BaseTest {
         }
         double performanceThresholdSec = Double.parseDouble(thresholdString);
 
-        File contextPath = new File(getContextFilepath("en/coffee_maker_android.rhn"));
-        Rhino r = new Rhino.Builder()
+        File modelPath = new File(getModelFilepath("test_addi64.pv"));
+        String[] programs = new String[]{"init", "cleanup", "process"};
+
+        PicoInference p = new PicoInference.Builder()
                 .setAccessKey(accessKey)
+                .setModelPath(modelPath.getAbsolutePath())
                 .setDevice(device)
-                .setContextPath(contextPath.getAbsolutePath())
+                .setPrograms(programs)
                 .build(appContext);
 
-        File testAudio = new File(getAudioFilepath("test_within_context.wav"));
+        p.run("init", new byte[][]{}, new byte[][]{});
+
+        byte[] outputBytes = new byte[8];
+        byte[] inputBytes = ByteBuffer.allocate(8)
+                .order(ByteOrder.nativeOrder())
+                .putLong(87L)
+                .array();
 
         long totalNSec = 0;
         for (int i = 0; i < numTestIterations; i++) {
-            FileInputStream audioInputStream = new FileInputStream(testAudio);
-
-            byte[] rawData = new byte[r.getFrameLength() * 2];
-            short[] pcm = new short[r.getFrameLength()];
-            ByteBuffer pcmBuff = ByteBuffer.wrap(rawData).order(ByteOrder.LITTLE_ENDIAN);
-
-            audioInputStream.skip(44);
-            while (audioInputStream.available() > 0) {
-                int numRead = audioInputStream.read(pcmBuff.array());
-                if (numRead == r.getFrameLength() * 2) {
-                    pcmBuff.asShortBuffer().get(pcm);
-                    long before = System.nanoTime();
-                    r.process(pcm);
-                    long after = System.nanoTime();
-                    totalNSec += (after - before);
-                }
-            }
+            long before = System.nanoTime();
+            p.run("process", new byte[][]{outputBytes}, new byte[][]{inputBytes});
+            long after = System.nanoTime();
+            totalNSec += (after - before);
         }
-        r.delete();
+        p.run("cleanup", new byte[][]{}, new byte[][]{});
+        p.delete();
 
         double avgNSec = totalNSec / (double) numTestIterations;
         double avgSec = ((double) Math.round(avgNSec * 1e-6)) / 1000.0;
         assertTrue(
-                String.format("Expected threshold (%.3fs), process took (%.3fs)", performanceThresholdSec, avgSec),
+                String.format("Expected threshold (%.3fs), run took (%.3fs)", performanceThresholdSec, avgSec),
                 avgSec <= performanceThresholdSec
         );
     }
