@@ -11,6 +11,10 @@
 
 from ._picoinference import PicoInference
 from ._util import *
+from typing import (
+    Optional,
+    Sequence
+)
 
 
 def create(
