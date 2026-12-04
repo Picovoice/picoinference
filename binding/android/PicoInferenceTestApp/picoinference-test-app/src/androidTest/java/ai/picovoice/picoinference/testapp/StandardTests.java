@@ -124,7 +124,7 @@ public class StandardTests extends BaseTest {
 
         String[] error = {};
         try {
-             new PicoInference.Builder()
+            new PicoInference.Builder()
                     .setAccessKey("invalid")
                     .setModelPath(modelPath.getAbsolutePath())
                     .setDevice(device)

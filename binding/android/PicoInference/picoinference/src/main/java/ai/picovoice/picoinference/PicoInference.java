@@ -34,7 +34,7 @@ public class PicoInference {
     }
 
     private long handle;
-    private String[] _programs = null;
+    private String[] programs = null;
 
     public static void setSdk(String sdk) {
         PicoInference._sdk = sdk;
@@ -58,10 +58,11 @@ public class PicoInference {
      * @param modelPath Absolute path to the file containing picoInference models.
      * @param programs An array of strings representing the programs defined in the model file.
      * @param device String representation of the device (e.g., CPU or GPU) to use. If set to `best`, the most
-     * suitable device is selected automatically. If set to `gpu`, the engine uses the first available GPU device. To select a specific
-     * GPU device, set this argument to `gpu:${GPU_INDEX}`, where `${GPU_INDEX}` is the index of the target GPU. If set to
-     * `cpu`, the engine will run on the CPU with the default number of threads. To specify the number of threads, set this
-     * argument to `cpu:${NUM_THREADS}`, where `${NUM_THREADS}` is the desired number of threads.
+     *      suitable device is selected automatically. If set to `gpu`, the engine uses the first available GPU device.
+     *      To select a specific GPU device, set this argument to `gpu:${GPU_INDEX}`, where `${GPU_INDEX}` is the index
+     *      of the target GPU. If set to `cpu`, the engine will run on the CPU with the default number of threads.
+     *      To specify the number of threads, set this argument to `cpu:${NUM_THREADS}`, where `${NUM_THREADS}`
+     *      is the desired number of threads.
      * @throws PicoInferenceException if there is an error while initializing picoInference.
      */
     private PicoInference(String accessKey,
@@ -70,7 +71,7 @@ public class PicoInference {
                   String device) throws PicoInferenceException {
         PicoInferenceNative.setSdk(PicoInference._sdk);
 
-        _programs = programs;
+        this.programs = programs;
 
         handle = PicoInferenceNative.init(
                 accessKey,
@@ -90,9 +91,9 @@ public class PicoInference {
 
     /**
      * Runs a given program on the output and input arguments.
-     * 
+     *
      * @param program Program name. Must match one of the programs provided during init.
-     * @param outputs An array of mutable bytearrays that program outputs will be written to.
+     * @param outputs An array of mutable byte arrays that program outputs will be written to.
      * @param inputs An array of immutable bytes objects that program reads as inputs.
      * @throws PicoInferenceException if there is an error while running picoInference.
      */
@@ -101,14 +102,14 @@ public class PicoInference {
             throw new PicoInferenceInvalidStateException("Attempted to call PicoInference process after delete.");
         }
 
-        int program_index = -1;
-        for (int i = 0; i < _programs.length; i++) {
-            if (_programs[i].equals(program)) {
+        int programIndex = -1;
+        for (int i = 0; i < this.programs.length; i++) {
+            if (this.programs[i].equals(program)) {
                 program_index = i;
                 break;
             }
         }
-        if (program_index == -1) {
+        if (programIndex == -1) {
             throw new PicoInferenceInvalidArgumentException("Not a valid program.");
         }
 
@@ -124,7 +125,7 @@ public class PicoInference {
                 PicoInferenceNative.copyTo(handle, outputs.length + i, inputs[i], 0, inputs[i].length);
             }
 
-            PicoInferenceNative.execute(handle, program_index);
+            PicoInferenceNative.execute(handle, programIndex);
 
             for (int i = 0; i < outputs.length; i++) {
                 PicoInferenceNative.copyFrom(handle, i, outputs[i], 0, outputs[i].length);
@@ -192,7 +193,7 @@ public class PicoInference {
 
         /**
          * Setter for programs defined in the model file.
-         * 
+         *
          * @param programs An array of strings representing the programs defined in the model file.
          */
         public Builder setPrograms(String[] programs) {

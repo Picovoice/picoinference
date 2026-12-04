@@ -11,42 +11,43 @@
 */
 
 package ai.picovoice.picoinference;
+
 import ai.picovoice.picoinference.PicoInferenceException;
 
 class PicoInferenceNative {
     static native long init(
-        String accessKey,
-        String modelPath,
-        String device) throws PicoInferenceException;
+            String accessKey,
+            String modelPath,
+            String device) throws PicoInferenceException;
 
     static native void delete(long object);
 
     static native void execute(
-        long object,
-        int programIndex) throws PicoInferenceException;
+            long object,
+            int programIndex) throws PicoInferenceException;
 
     static native void allocate(
-        long object,
-        int bufferIndex,
-        int sizeBytes) throws PicoInferenceException;
+            long object,
+            int bufferIndex,
+            int sizeBytes) throws PicoInferenceException;
 
     static native void free(
-        long object,
-        int bufferIndex) throws PicoInferenceException;
+            long object,
+            int bufferIndex) throws PicoInferenceException;
 
     static native void copyTo(
-        long object,
-        int dstIndex,
-        byte[] src,
-        int offsetBytes,
-        int sizeBytes) throws PicoInferenceException;
+            long object,
+            int dstIndex,
+            byte[] src,
+            int offsetBytes,
+            int sizeBytes) throws PicoInferenceException;
 
     static native void copyFrom(
-        long object,
-        int srcIndex,
-        byte[] dst,
-        int offsetBytes,
-        int sizeBytes) throws PicoInferenceException;
+            long object,
+            int srcIndex,
+            byte[] dst,
+            int offsetBytes,
+            int sizeBytes) throws PicoInferenceException;
 
     static native String getVersion();
 

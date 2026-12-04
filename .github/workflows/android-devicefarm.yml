@@ -67,10 +67,10 @@ jobs:
       run: chmod +x gradlew
 
     - name: Build app
-      run: ./gradlew assembleEnDebug
+      run: ./gradlew assembleDebug
 
     - name: Build androidTest
-      run: ./gradlew assembleEnDebugAndroidTest
+      run: ./gradlew assembleDebugAndroidTest
 
     - name: Run tests on BrowserStack
       run: python3 ../../../script/automation/devicefarm.py
@@ -127,10 +127,10 @@ jobs:
       run: chmod +x gradlew
 
     - name: Build app
-      run: ./gradlew assembleEnRelease
+      run: ./gradlew assembleRelease
 
     - name: Build androidTest
-      run: ./gradlew assembleEnReleaseAndroidTest -DtestBuildType=integ
+      run: ./gradlew assembleReleaseAndroidTest -DtestBuildType=integ
 
     - name: Run tests on BrowserStack
       run: python3 ../../../script/automation/devicefarm.py
