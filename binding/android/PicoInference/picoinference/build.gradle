@@ -6,23 +6,6 @@ ext {
     PUBLISH_ARTIFACT_ID = 'picoinference-android'
 }
 
-// ************** REMOVE AFTER RELEASE ********************
-apply plugin: 'maven-publish'
-publishing {
-    publications {
-        release(MavenPublication) {
-            groupId = "ai.picovoice"
-            artifactId = "picoinference-android"
-            version = "1.0.0"
-            artifact("$buildDir/outputs/aar/picoinference-release.aar")
-        }
-    }
-    repositories {
-        mavenLocal()
-    }
-}
-// ************** REMOVE AFTER RELEASE ********************
-
 android {
     compileSdkVersion defaultTargetSdkVersion
 
