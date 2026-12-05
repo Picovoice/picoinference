@@ -10,10 +10,10 @@ from speechbrain.lobes.features import Fbank
 from speechbrain.processing.features import InputNormalization
 
 
-def audio_stream(sample_rate: int):
+def audio_stream(sample_rate: int, window_length: int):
     with sd.InputStream(samplerate=sample_rate, channels=1, dtype='float32') as stream:
         while True:
-            audio_np, overflowed = stream.read(sample_rate)
+            audio_np, overflowed = stream.read(sample_rate * window_length)
             if overflowed:
                 raise RuntimeError("Warning: Audio buffer overflowed")
             yield torch.from_numpy(audio_np.copy()).T
@@ -25,7 +25,7 @@ def main():
     parser.add_argument("--picoinference-model-path", type=str, required=True)
     parser.add_argument("--picoinference-config-path", type=str, required=True)
     parser.add_argument("--num-threads", type=int, default=1)
-    parser.add_argument("--window-length", type=int, default=4)
+    parser.add_argument("--window-length", type=int, default=10)
     parser.add_argument("--minimum-confidence", type=int, default=0.2)
     args = parser.parse_args()
 
@@ -58,12 +58,12 @@ def main():
     )
     num_classes = len(config["classes"])
 
+    print("Listening...", end="\r", flush=True)
+
     try:
         sample_rate = 16000
         waveform = torch.tensor([], dtype=torch.float32)
-        for chunk in audio_stream(sample_rate):
-            waveform = torch.cat([waveform, chunk], dim=1)
-            waveform = waveform[:, -sample_rate*window_length:]
+        for waveform in audio_stream(sample_rate, window_length):
             waveform_duration = waveform.size(1) / sample_rate
 
             start_time = time.time()
