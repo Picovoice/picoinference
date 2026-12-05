@@ -10,10 +10,10 @@ from speechbrain.lobes.features import Fbank
 from speechbrain.processing.features import InputNormalization
 
 
-def audio_stream(sample_rate: int, window_length: int):
+def audio_stream(sample_rate: int):
     with sd.InputStream(samplerate=sample_rate, channels=1, dtype='float32') as stream:
         while True:
-            audio_np, overflowed = stream.read(sample_rate * window_length)
+            audio_np, overflowed = stream.read(sample_rate)
             if overflowed:
                 raise RuntimeError("Warning: Audio buffer overflowed")
             yield torch.from_numpy(audio_np.copy()).T
@@ -58,13 +58,20 @@ def main():
     )
     num_classes = len(config["classes"])
 
-    print("Listening...", end="\r", flush=True)
+    print(f"[ 0/{window_length:2}] Listening...", end="\r", flush=True)
 
     try:
         sample_rate = 16000
-        waveform = torch.tensor([], dtype=torch.float32)
-        for waveform in audio_stream(sample_rate, window_length):
+        chunks = []
+        for chunk in audio_stream(sample_rate):
+            if len(chunks) < window_length:
+                chunks.append(chunk)
+                print(f"[{len(chunks):2}/{window_length:2}]", end="\r", flush=True)
+                continue
+
+            waveform = torch.cat(chunks, dim=1)
             waveform_duration = waveform.size(1) / sample_rate
+            chunks.clear()
 
             start_time = time.time()
 
@@ -95,9 +102,9 @@ def main():
             rtf = (end_time - start_time) / waveform_duration
 
             if score < minimum_confidence:
-                print(f"\r(Language confidence below threshold) RTF={rtf:.02f}    ", end="\r", flush=True)
+                print(f"\r[ 0/{window_length:2}] (Language confidence below threshold) RTF={rtf:.02f}    ", end="\r", flush=True)
             else:
-                print(f"\r{label} ({score.item():.02f}) RTF={rtf:.02f}" + " " * 20, end="\r", flush=True)
+                print(f"\r[ 0/{window_length:2}] {label} ({score.item():.02f}) RTF={rtf:.02f}" + " " * 20, end="\r", flush=True)
     except KeyboardInterrupt:
         pass
 
