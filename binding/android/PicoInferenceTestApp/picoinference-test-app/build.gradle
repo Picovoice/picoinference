@@ -123,6 +123,8 @@ dependencies {
 afterEvaluate {
     tasks."mergeDebugAssets".dependsOn "copyPrograms"
     tasks."mergeReleaseAssets".dependsOn "copyPrograms"
+    tasks."generateDebugLintReportModel".dependsOn "copyPrograms"
     tasks."generateReleaseLintVitalReportModel".dependsOn "copyPrograms"
+    tasks."lintAnalyzeDebug".dependsOn "copyPrograms"
     tasks."lintVitalAnalyzeRelease".dependsOn "copyPrograms"
 }
