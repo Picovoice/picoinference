@@ -42,7 +42,6 @@ downsampling
 drwav
 dylib
 ecapa
-éclairage
 Embedder
 emptively
 emptively
@@ -51,10 +50,14 @@ endpointing
 exopackage
 Faroese
 Fbank
-Fbank
+fbank
+fbanks
+Fbanks
 filedemo
+Filterbank
 finalizer
 framecount
+Freqs
 frombuffer
 frombuffer
 gradlew
@@ -64,6 +67,7 @@ HMODULE
 hparams
 hparams
 huggingface
+Hyperparameters
 IIFE
 illuminazione
 iluminación
@@ -91,6 +95,7 @@ macchiato
 Makefiles
 Mathf
 mels
+Mels
 micdemo
 microcontrollers
 NETCOREAPP
@@ -132,8 +137,8 @@ Rustonomicon
 samplerate
 savedir
 seumateu
-shōmei
 Shona
+shōmei
 signup
 Sinhala
 soloader
@@ -141,6 +146,8 @@ sounddevice
 soundfile
 speechbrain
 spegnere
+spokenlanguageid
+spokenlanguageiddemo
 SRCROOT
 stdbool
 stdint
@@ -176,3 +183,4 @@ xcshareddata
 XCTEST
 xcuitest
 xcworkspace
+éclairage
