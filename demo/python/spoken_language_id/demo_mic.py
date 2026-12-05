@@ -58,7 +58,7 @@ def main():
     )
     num_classes = len(config["classes"])
 
-    print(f"[ 0/{window_length:2}] Listening...", end="\r", flush=True)
+    print(f"[ 0/{window_length:2}s] Listening...", end="\r", flush=True)
 
     try:
         sample_rate = 16000
@@ -66,7 +66,7 @@ def main():
         for chunk in audio_stream(sample_rate):
             if len(chunks) < window_length:
                 chunks.append(chunk)
-                print(f"[{len(chunks):2}/{window_length:2}]", end="\r", flush=True)
+                print(f"[{len(chunks):2}/{window_length:2}s]", end="\r", flush=True)
                 continue
 
             waveform = torch.cat(chunks, dim=1)
@@ -102,9 +102,9 @@ def main():
             rtf = (end_time - start_time) / waveform_duration
 
             if score < minimum_confidence:
-                print(f"\r[ 0/{window_length:2}] (Language confidence below threshold) RTF={rtf:.02f}    ", end="\r", flush=True)
+                print(f"\r[ 0/{window_length:2}s] (Language confidence below threshold) RTF={rtf:.02f}    ", end="\r", flush=True)
             else:
-                print(f"\r[ 0/{window_length:2}] {label} ({score.item():.02f}) RTF={rtf:.02f}" + " " * 20, end="\r", flush=True)
+                print(f"\r[ 0/{window_length:2}s] {label} ({score.item():.02f}) RTF={rtf:.02f}" + " " * 20, end="\r", flush=True)
     except KeyboardInterrupt:
         pass
 
