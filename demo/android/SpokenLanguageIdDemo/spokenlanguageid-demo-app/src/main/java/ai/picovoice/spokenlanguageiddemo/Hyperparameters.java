@@ -13,117 +13,225 @@
 package ai.picovoice.spokenlanguageiddemo;
 
 public class Hyperparameters {
-    public static String modelName = "pv_voxlingua_q4.0.pv";
-
-    public static String[] labelsShort = {
-        "af",
-        "ar",
-        "bg",
-        "bn",
-        "ca",
-        "cs",
-        "da",
-        "de",
-        "el",
-        "en",
-        "es",
-        "eu",
-        "fi",
-        "fr",
-        "gl",
-        "gu",
-        "hi",
-        "ht",
-        "hu",
-        "id",
-        "is",
-        "it",
-        "iw",
-        "ja",
-        "kn",
-        "ko",
-        "lt",
-        "lv",
-        "ml",
-        "mr",
-        "ms",
-        "nl",
-        "no",
-        "pa",
-        "pl",
-        "pt",
-        "ro",
-        "ru",
-        "sk",
-        "so",
-        "sr",
-        "sv",
-        "ta",
-        "te",
-        "th",
-        "tl",
-        "tr",
-        "uk",
-        "ur",
-        "vi",
-        "yue",
-        "zh",
-    };
+    public static String modelName = "speechbrain-lang-id-voxlingua107-ecapa-400.pv";
 
     public static String[] labelsLong = {
+        "Abkhazian",
         "Afrikaans",
+        "Amharic",
         "Arabic",
+        "Assamese",
+        "Azerbaijani",
+        "Bashkir",
+        "Belarusian",
         "Bulgarian",
         "Bengali",
+        "Tibetan",
+        "Breton",
+        "Bosnian",
         "Catalan",
+        "Cebuano",
         "Czech",
+        "Welsh",
         "Danish",
         "German",
         "Greek",
         "English",
+        "Esperanto",
         "Spanish",
+        "Estonian",
         "Basque",
+        "Persian",
         "Finnish",
+        "Faroese",
         "French",
         "Galician",
+        "Guarani",
         "Gujarati",
+        "Manx",
+        "Hausa",
+        "Hawaiian",
         "Hindi",
+        "Croatian",
         "Haitian",
         "Hungarian",
+        "Armenian",
+        "Interlingua",
         "Indonesian",
         "Icelandic",
         "Italian",
         "Hebrew",
         "Japanese",
+        "Javanese",
+        "Georgian",
+        "Kazakh",
+        "Central",
         "Kannada",
         "Korean",
+        "Latin",
+        "Luxembourgish",
+        "Lingala",
+        "Lao",
         "Lithuanian",
         "Latvian",
+        "Malagasy",
+        "Maori",
+        "Macedonian",
         "Malayalam",
+        "Mongolian",
         "Marathi",
         "Malay",
+        "Maltese",
+        "Burmese",
+        "Nepali",
         "Dutch",
         "Norwegian",
+        "Norwegian",
+        "Occitan",
         "Panjabi",
         "Polish",
+        "Pushto",
         "Portuguese",
         "Romanian",
         "Russian",
+        "Sanskrit",
+        "Scots",
+        "Sindhi",
+        "Sinhala",
         "Slovak",
+        "Slovenian",
+        "Shona",
         "Somali",
+        "Albanian",
         "Serbian",
+        "Sundanese",
         "Swedish",
+        "Swahili",
         "Tamil",
         "Telugu",
+        "Tajik",
         "Thai",
+        "Turkmen",
         "Tagalog",
         "Turkish",
+        "Tatar",
         "Ukrainian",
         "Urdu",
+        "Uzbek",
         "Vietnamese",
-        "Cantonese",
+        "Waray",
+        "Yiddish",
+        "Yoruba",
         "Chinese",
     };
 
     public static int numClasses = labelsLong.length;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

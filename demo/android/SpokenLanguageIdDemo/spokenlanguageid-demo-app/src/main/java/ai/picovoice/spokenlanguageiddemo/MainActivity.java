@@ -31,6 +31,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -48,16 +49,14 @@ public class MainActivity extends AppCompatActivity {
     private static final String ACCESS_KEY = "${YOUR_ACCESS_KEY_HERE}";
 
     private static final float minimumConfidence = 0.2f;
-    private static final float inferenceWindowSec = 4;
-    private static final float inferenceShiftSec = 1;
+    private static final float inferenceWindowSec = 10;
 
     private final ExecutorService inferenceExecutor = Executors.newSingleThreadExecutor();
 
     private final int voiceProcessorSampleRate = 16000;
     private final int inferenceFrameLength = (int) (inferenceWindowSec * voiceProcessorSampleRate);
-    private final int inferenceFrameShift = (int) (inferenceShiftSec * voiceProcessorSampleRate);
 
-    private final int voiceProcessorFrameLength = inferenceFrameShift;
+    private final int voiceProcessorFrameLength = voiceProcessorSampleRate;
 
     private final ArrayList<Short> pcmBuffer = new ArrayList<>();
     private final VoiceProcessor voiceProcessor = VoiceProcessor.getInstance();
@@ -65,12 +64,13 @@ public class MainActivity extends AppCompatActivity {
     public PicoInference handle;
     public SpeechBrainFbank extractor;
 
+    TextView recordingTextView;
     LinearLayout scoresLayout;
 
-    private float[] process(short[] pcmFrame) throws PicoInferenceException {
-        float[] pcmFrameFloat = new float[pcmFrame.length];
-        for (int i = 0 ; i < pcmFrame.length; i++) {
-            pcmFrameFloat[i] = (float) (pcmFrame[i] / 32768.0);
+    private void process(List<Short> pcmFrame) throws PicoInferenceException {
+        float[] pcmFrameFloat = new float[pcmFrame.size()];
+        for (int i = 0 ; i < pcmFrame.size(); i++) {
+            pcmFrameFloat[i] = (float) (pcmFrame.get(i) / 32768.0);
         }
 
         long startTime = System.nanoTime();
@@ -104,15 +104,10 @@ public class MainActivity extends AppCompatActivity {
         long endTime = System.nanoTime();
 
         double duration_ms = (endTime - startTime) / 1000000;
-        double rtf = duration_ms / (((double) pcmFrame.length / voiceProcessorSampleRate) * 1000);
+        double rtf = duration_ms / (((double) pcmFrame.size() / voiceProcessorSampleRate) * 1000);
         Log.i("PICOVOICE", "RTF " + rtf);
 
-        runOnUiThread(() -> {
-            TextView recordingTextView = findViewById(R.id.recordingTextView);
-            recordingTextView.setText(String.format("RTF: %.02f",rtf));
-        });
-
-        return probabilities;
+        updateProbabilitiesView(probabilities, rtf);
     }
 
     @Override
@@ -120,6 +115,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.picoinference_demo);
 
+        recordingTextView = findViewById(R.id.recordingTextView);
         scoresLayout = findViewById(R.id.scoresLayout);
 
         try {
@@ -156,21 +152,19 @@ public class MainActivity extends AppCompatActivity {
                 pcmBuffer.add(pcm);
             }
 
-            if (pcmBuffer.size() >= inferenceFrameShift) {
-                final int frameSize = Math.min(pcmBuffer.size(), inferenceFrameLength);
+            final int totalSecs = inferenceFrameLength / voiceProcessorSampleRate;
+            final int recSecs = pcmBuffer.size() / voiceProcessorSampleRate;
 
-                short[] pcmFrame = new short[frameSize];
-                for (int i = 0; i < frameSize; i++) {
-                    pcmFrame[i] = pcmBuffer.get(i);
-                }
-                if (pcmBuffer.size() >= inferenceFrameLength) {
-                    pcmBuffer.subList(0, inferenceFrameShift).clear();
-                }
+            runOnUiThread(() -> recordingTextView.setText(String.format("Recording... %d/%ds", recSecs, totalSecs)));
 
-                inferenceExecutor.execute(() -> {
+            if (pcmBuffer.size() >= inferenceFrameLength) {
+                List<Short> pcmFrameView = pcmBuffer.subList(0, inferenceFrameLength);
+                List<Short> pcmFrame = new ArrayList<>(pcmFrameView);
+                pcmFrameView.clear();
+
+                inferenceExecutor.submit(() -> {
                     try {
-                        float[] probabilities = process(pcmFrame);
-                        updateProbabilitiesView(probabilities);
+                        process(pcmFrame);
                     } catch (PicoInferenceException e) {
                         runOnUiThread(() -> displayError(e.toString()));
                     }
@@ -224,7 +218,6 @@ public class MainActivity extends AppCompatActivity {
             ToggleButton toggleButton = findViewById(R.id.recordButton);
             toggleButton.toggle();
         } else {
-            TextView recordingTextView = findViewById(R.id.recordingTextView);
             recordingTextView.setText("Recording...");
             try {
                 voiceProcessor.start(voiceProcessorFrameLength, voiceProcessorSampleRate);
@@ -237,7 +230,6 @@ public class MainActivity extends AppCompatActivity {
     @SuppressLint({"SetTextI18n", "DefaultLocale"})
     public void onRecordClick(View view) {
         ToggleButton recordButton = findViewById(R.id.recordButton);
-        TextView recordingTextView = findViewById(R.id.recordingTextView);
         if (handle == null) {
             displayError("PicoInference is not initialized");
             recordButton.setChecked(false);
@@ -263,7 +255,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void updateProbabilitiesView(float[] probabilities) {
+    private void updateProbabilitiesView(float[] probabilities, double rtf) {
         runOnUiThread(() -> {
             scoresLayout.removeAllViews();
 
@@ -277,10 +269,11 @@ public class MainActivity extends AppCompatActivity {
             }
 
             if (maxProbIndex != -1 && maxProbValue >= minimumConfidence) {
-                TextView textView = new TextView(this);
-                textView.setText(Hyperparameters.labelsLong[maxProbIndex]);
-
                 Float score = probabilities[maxProbIndex];
+
+                TextView textView = new TextView(this);
+                textView.setText(String.format("%s (%.02f) RTF=%.02f", Hyperparameters.labelsLong[maxProbIndex], score, rtf));
+                textView.setTextSize(24);
 
                 ProgressBar scoresBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
                 scoresBar.setProgress((int) (score * 100));
