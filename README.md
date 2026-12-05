@@ -4,7 +4,7 @@
 [![GitHub](https://img.shields.io/github/license/Picovoice/picoinference)](https://github.com/Picovoice/picoinference/)
 
 [![Maven Central](https://img.shields.io/maven-central/v/ai.picovoice/picoinference-android?label=maven-central%20%5Bandroid%5D)](https://repo1.maven.org/maven2/ai/picovoice/picoinference-android/)
-[![PyPI](https://img.shields.io/pypi/v/pvpicoinference)](https://pypi.org/project/pvpicoinference/)
+[![PyPI](https://img.shields.io/pypi/v/picoinference)](https://pypi.org/project/picoinference/)
 
 Made in Vancouver, Canada by [Picovoice](https://picovoice.ai)
 
@@ -89,12 +89,6 @@ Create an instance of the engine and run inference:
 ```java
 import ai.picovoice.picoinference.*;
 
-final String accessKey = "${ACCESS_KEY}"; // AccessKey obtained from Picovoice Console ([https://console.picovoice.ai/](https://console.picovoice.ai/))
-final String modelPath = "${MODEL_PATH}";
-final String[] programs = new String[]{"${PROGRAM_NAME}"};
-
-import ai.picovoice.picoinference.*;
-
 final String accessKey = "${ACCESS_KEY}";
 final String modelPath = "${MODEL_PATH}";
 final String[] programs = new String[]{"${PROGRAM_NAME}"};
@@ -116,3 +110,7 @@ picoInference.delete()
 ```
 
 Replace `${ACCESS_KEY}` with yours obtained from [Picovoice Console](https://console.picovoice.ai/), `${MODEL_PATH}` with the path to your model file or asset, `${PROGRAM_NAME}` with a program defined in your model file.
+
+### v1.0.0 - December 4th, 2026
+
+- Initial release
